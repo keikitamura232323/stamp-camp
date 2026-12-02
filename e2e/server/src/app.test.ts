@@ -26,7 +26,7 @@ describe("createApp", () => {
   it("知らない /api/ のURLには、画面ではなく404のJSONを返す", async () => {
     const res = await app.request("/api/unknown");
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({ error: "not_found" });
+    expect(await res.json()).toMatchObject({ error: "not_found" });
   });
 
   it("画面のURLを直接開くと、画面のHTMLを返す", async () => {

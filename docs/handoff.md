@@ -211,3 +211,12 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - 確認：ビルド、型チェック、ESLint、Prettier、ユニットテスト（8件）が通る。Playwright の動作確認テスト（`e2e/grader/tests/smoke.spec.ts`、2件）も、Keiさんの了承を得て Chromium 159（Playwright 1.65 用）を入れ、通ることを確かめた。
   - まだ置いていないもの：ライセンスの文書とREADME（公式の全文を取ってきて置く）、CI（GitHub Actions、Dependabot）。
 - 2026-12-02：商品30点とサンプル注文2件のデータを作った（[prep/05](prep/05-product-data.md)）。壊した版を見抜くための条件は、`e2e/server/src/data/products.test.ts` で確かめる。「おすすめ順」は、商品ごとの「おすすめ度」が高い順（同じならID順）に決まった（2026-12-02 Kei。01 にも反映）。商品の名前・価格・在庫も、05 の表のとおりで確定（2026-12-02 Kei）。
+- 2026-12-02：商品の一覧・検索のAPIを作った（`e2e/server/src`）。
+  - `GET /api/products`（`q`、`category`（複数可）、`minPrice`、`maxPrice`、`inStock=true`、`sort=recommended|price_asc|price_desc|newest`）、`GET /api/products/:id`、`GET /api/categories`。
+  - 起動時の設定（環境変数）：`STAMP_VARIANT`（`normal` か、作ったサーバー側の版）、`STAMP_LATENCY_MIN_MS` / `STAMP_LATENCY_MAX_MS`（既定200〜800）、`STAMP_SEED`（既定1）。まだ作っていない版を選ぶと起動しない。
+  - 閲覧ごとの識別子はクッキー `sc_session`（HttpOnly、SameSite=Lax）。在庫は識別子ごとに持つ。知らない識別子なら新しく発行する。メモリを使い切らないよう、5,000件を超えたら古いものから捨てる。
+  - サーバー側の壊した版 search-03・04・06 を作った。正常版と見分けられること、関係のない条件では正常版と同じ結果になること、どの版でも応答の本文とヘッダーに版の名前が出ないことを、テストで確かめた。
+  - 仕様に書かれていなかったので決めたこと（案）：
+    - 下限が上限より大きいときは、エラーにせず0件を返す。
+    - おかしな条件（知らないカテゴリ、負の価格、小数など）は400（`invalid_request`）を返す。
+    - 検索は英字の大文字小文字だけをそろえる。全角と半角の英字（「ＬＥＤ」と「LED」）はそろえない。
