@@ -1,0 +1,14 @@
+{
+  "name": "@stamp-camp/grader",
+  "private": true,
+  "description": "採点CLI（学習者のPCで動く。AIは呼ばない）",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run --dir src --passWithNoTests",
+    "smoke": "playwright test"
+  },
+  "dependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

@@ -201,3 +201,12 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
 - 2026-12-02：Keiさんの合図で開始。git での管理を始め、準備フェーズの文書を最初のコミットにした。
 - 2026-12-02：Keiさんの了承を得て、pnpm 12.23.0 を `npm install -g` で入れた（公開から7日たった中で一番新しい版）。
 - pnpm の今の主な版は 12（Node.js なしで動く単体の実行ファイル）。ビルドを許可する設定の名前は、pnpm 10 の `onlyBuiltDependencies` から `allowBuilds` に変わっている。
+- 2026-12-02：リポジトリの骨組みを作った。
+  - 構成：`e2e/app`（画面）、`e2e/server`（APIサーバー）、`e2e/grader`（採点CLI。今は動作確認用のPlaywrightテストだけ）、`e2e/quests`・`site`・`unit`（置き場所だけ）。pnpm のワークスペースでまとめる。
+  - pnpm の設定（`pnpm-workspace.yaml`）：`minimumReleaseAge: 10080`（7日）、`allowBuilds: {}`（ビルドは何も許可しない）、`saveExact: true`（版を固定）。今の依存には、インストール時のビルドが要るものはない。
+  - 版の選び方：公開から7日たった中で一番新しい版。TypeScript は 6.0.3 にした（7.0 は typescript-eslint がまだ対応していない）。
+  - 学習者が `pnpm install --prod` で入れるのは6個だけ（hono、@hono/node-server、zod、@playwright/test、playwright、playwright-core）。画面の道具（React、Vite など）はすべて開発用にした。
+  - APIサーバーは Node.js の型の取り除き機能で `.ts` をそのまま動かす（tsx などを入れない）。`127.0.0.1` だけで待ち受け、知らない `/api/` のURLには404のJSON、それ以外のURLには画面のHTMLを返す。画面フォルダの外のファイルを配らないことをテストで確かめた。
+  - ビルド済みの画面は `e2e/app/dist/normal` に出し、コミットする（論点9）。
+  - 確認：ビルド、型チェック、ESLint、Prettier、ユニットテスト（8件）が通る。Playwright の動作確認テスト（`e2e/grader/tests/smoke.spec.ts`）は、Playwright 1.65 用のブラウザが未導入のため、まだ流していない。
+  - まだ置いていないもの：ライセンスの文書とREADME（公式の全文を取ってきて置く）、CI（GitHub Actions、Dependabot）。
