@@ -1,0 +1,210 @@
+/* 配色はスタンプインク（docs/handoff.md「デザインとブランド」） */
+:root {
+  --cream: #f5ecd7;
+  --red: #c8402f;
+  --navy: #2b3a67;
+  --brown: #a67c52;
+  --white: #fffdf7;
+  /* フォントは見出し DotGothic16、本文 Noto Sans JP。入っていないPCでは近い書体で表示する */
+  --font-heading: "DotGothic16", "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
+  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  color: var(--navy);
+  background: var(--cream);
+  font-family: var(--font-body);
+  line-height: 1.6;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+h1,
+h2,
+.site-logo {
+  font-family: var(--font-heading);
+  font-weight: normal;
+}
+
+a {
+  color: var(--navy);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.5rem;
+  border-bottom: 4px solid var(--navy);
+  background: var(--white);
+}
+
+.site-logo {
+  font-size: 1.4rem;
+  text-decoration: none;
+}
+
+.site-nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.cart-badge {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-left: 0.35em;
+  padding: 0 0.4em;
+  border-radius: 999px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 0.85rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.button {
+  padding: 0.5rem 1.2rem;
+  border: 3px solid var(--navy);
+  background: var(--red);
+  color: var(--white);
+  font: inherit;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.button:disabled {
+  background: #d8d2c4;
+  color: var(--navy);
+  cursor: not-allowed;
+}
+
+.load-error,
+.notice,
+.field-error {
+  margin: 1rem 0;
+}
+
+.load-error {
+  padding: 1rem;
+  border: 3px solid var(--red);
+  background: var(--white);
+}
+
+.field-error {
+  color: var(--red);
+  font-weight: bold;
+}
+
+.notice {
+  padding: 0.5rem 1rem;
+  border-left: 6px solid var(--navy);
+  background: var(--white);
+}
+
+/* 商品一覧 */
+.shop-layout {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 1.5rem;
+}
+
+@media (max-width: 720px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filters {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+}
+
+.filters fieldset {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--brown);
+}
+
+.filters label {
+  display: block;
+}
+
+.filters input[type="search"],
+.filters input[type="number"],
+.filters select {
+  width: 100%;
+  padding: 0.35rem;
+  border: 2px solid var(--navy);
+  font: inherit;
+}
+
+.results-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.product-card {
+  padding: 0.75rem;
+  border: 3px solid var(--navy);
+  background: var(--white);
+}
+
+.product-card a {
+  font-weight: bold;
+}
+
+.price {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.sold-out {
+  color: var(--red);
+  font-weight: bold;
+}
+
+.muted {
+  color: #5b6481;
+  font-size: 0.9rem;
+}
+
+/* 商品詳細 */
+.product-detail {
+  max-width: 640px;
+  padding: 1.5rem;
+  border: 3px solid var(--navy);
+  background: var(--white);
+}
+
+.add-to-cart {
+  display: flex;
+  align-items: end;
+  gap: 1rem;
+}
+
+.add-to-cart select {
+  padding: 0.35rem;
+  border: 2px solid var(--navy);
+  font: inherit;
+}

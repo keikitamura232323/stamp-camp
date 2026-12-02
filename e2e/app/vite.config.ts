@@ -8,7 +8,9 @@ export default defineConfig({
     outDir: "dist/normal",
     emptyOutDir: true,
   },
+  // 開発中だけ使う。APIは手元のAPIサーバー（既定のポート）に回す
   server: {
     host: "127.0.0.1",
+    proxy: { "/api": "http://127.0.0.1:5170" },
   },
 });

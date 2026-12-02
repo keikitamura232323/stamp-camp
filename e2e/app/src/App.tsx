@@ -1,22 +1,20 @@
-import { Link, Route, Routes } from "react-router";
+import { Route, Routes } from "react-router";
+import { Header } from "./components/Header.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { PlaceholderPage } from "./pages/PlaceholderPage.tsx";
+import { ProductDetailPage } from "./pages/ProductDetailPage.tsx";
+import { ProductListPage } from "./pages/ProductListPage.tsx";
 
 // 画面の一覧は docs/prep/01-screens-and-features.md の9画面。
-// 骨組みの段階では、どれも仮の表示。
+// まだ作っていない画面は仮の表示。
 export function App() {
   return (
     <>
-      <header>
-        <Link to="/">Stamp Camp 道具屋</Link>
-        <nav aria-label="メイン">
-          <Link to="/cart">カート</Link> <Link to="/orders">注文履歴</Link>
-        </nav>
-      </header>
+      <Header />
       <main>
         <Routes>
-          <Route path="/" element={<PlaceholderPage title="商品一覧" />} />
-          <Route path="/items/:id" element={<PlaceholderPage title="商品詳細" />} />
+          <Route path="/" element={<ProductListPage />} />
+          <Route path="/items/:id" element={<ProductDetailPage />} />
           <Route path="/cart" element={<PlaceholderPage title="カート" />} />
           <Route path="/checkout/shipping" element={<PlaceholderPage title="お届け先" />} />
           <Route path="/checkout/payment" element={<PlaceholderPage title="支払い方法" />} />
