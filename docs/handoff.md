@@ -208,5 +208,5 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - 学習者が `pnpm install --prod` で入れるのは6個だけ（hono、@hono/node-server、zod、@playwright/test、playwright、playwright-core）。画面の道具（React、Vite など）はすべて開発用にした。
   - APIサーバーは Node.js の型の取り除き機能で `.ts` をそのまま動かす（tsx などを入れない）。`127.0.0.1` だけで待ち受け、知らない `/api/` のURLには404のJSON、それ以外のURLには画面のHTMLを返す。画面フォルダの外のファイルを配らないことをテストで確かめた。
   - ビルド済みの画面は `e2e/app/dist/normal` に出し、コミットする（論点9）。
-  - 確認：ビルド、型チェック、ESLint、Prettier、ユニットテスト（8件）が通る。Playwright の動作確認テスト（`e2e/grader/tests/smoke.spec.ts`）は、Playwright 1.65 用のブラウザが未導入のため、まだ流していない。
+  - 確認：ビルド、型チェック、ESLint、Prettier、ユニットテスト（8件）が通る。Playwright の動作確認テスト（`e2e/grader/tests/smoke.spec.ts`、2件）も、Keiさんの了承を得て Chromium 159（Playwright 1.65 用）を入れ、通ることを確かめた。
   - まだ置いていないもの：ライセンスの文書とREADME（公式の全文を取ってきて置く）、CI（GitHub Actions、Dependabot）。
