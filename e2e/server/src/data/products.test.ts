@@ -36,6 +36,34 @@ describe("商品データの形", () => {
     expect(byNew.map((p) => p.id)).not.toEqual(PRODUCTS.map((p) => p.id).reverse());
   });
 
+  it("おすすめ度は0〜100の整数", () => {
+    for (const p of PRODUCTS) {
+      expect(Number.isInteger(p.recommendScore)).toBe(true);
+      expect(p.recommendScore).toBeGreaterThanOrEqual(0);
+      expect(p.recommendScore).toBeLessThanOrEqual(100);
+    }
+  });
+
+  it("おすすめ順は、ID順・価格順・新着順のどれとも違う並びになる", () => {
+    const ids = (list: Product[]) => list.map((p) => p.id);
+    const byId = (a: Product, b: Product) => a.id - b.id;
+    const recommended = ids(
+      [...PRODUCTS].sort((a, b) => b.recommendScore - a.recommendScore || byId(a, b)),
+    );
+    const others = [
+      ids([...PRODUCTS].sort(byId)),
+      ids([...PRODUCTS].sort((a, b) => a.price - b.price || byId(a, b))),
+      ids([...PRODUCTS].sort((a, b) => b.price - a.price || byId(a, b))),
+      ids([...PRODUCTS].sort((a, b) => b.registeredAt.localeCompare(a.registeredAt))),
+    ];
+    for (const other of others) expect(recommended).not.toEqual(other);
+  });
+
+  it("おすすめ度が同じ商品がある（同じならID順、を試せる）", () => {
+    const scores = PRODUCTS.map((p) => p.recommendScore);
+    expect(new Set(scores).size).toBeLessThan(scores.length);
+  });
+
   it("同じ価格の商品がある（価格が同じならID順、を試せる）", () => {
     const prices = PRODUCTS.map((p) => p.price);
     expect(new Set(prices).size).toBeLessThan(prices.length);
