@@ -46,8 +46,8 @@ describe("絞り込み（正常版）", () => {
     expect(result.at(-1)).toBe("寝袋"); // ちょうど5,000円
   });
 
-  it("下限が上限より大きければ0件", () => {
-    expect(ids({ minPrice: "5000", maxPrice: "1000" })).toEqual([]);
+  it("下限と上限が同じなら、その価格の商品だけ", () => {
+    expect(names({ minPrice: "5000", maxPrice: "5000" })).toEqual(["寝袋"]);
   });
 
   it("在庫ありのみ：在庫0の商品を隠す", () => {
@@ -122,6 +122,7 @@ describe("クエリの検証", () => {
     { maxPrice: "abc" },
     { sort: "random" },
     { inStock: "yes" },
+    { minPrice: "5000", maxPrice: "1000" }, // 下限が上限より大きい
   ])("おかしな条件ははじく（%o）", (q) => {
     expect(ProductQuerySchema.safeParse(q).success).toBe(false);
   });

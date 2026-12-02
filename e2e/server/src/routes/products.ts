@@ -19,7 +19,11 @@ export function productRoutes(variant: Variant): Hono<SessionEnv> {
       category: c.req.queries("category") ?? [],
     });
     if (!parsed.success) {
-      return c.json({ error: "invalid_request", message: "検索の条件が正しくありません" }, 400);
+      const message = parsed.error.issues.find((i) => i.code === "custom")?.message;
+      return c.json(
+        { error: "invalid_request", message: message ?? "検索の条件が正しくありません" },
+        400,
+      );
     }
     const items = searchProducts(views(c.get("session")), parsed.data, variant);
     return c.json({ items, total: items.length });

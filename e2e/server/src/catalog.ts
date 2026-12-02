@@ -9,14 +9,20 @@ const CATEGORY_IDS = CATEGORIES.map((c) => c.id) as [CategoryId, ...CategoryId[]
 const yen = z.coerce.number().int().min(0).max(10_000_000);
 
 // GET /api/products のクエリ。カテゴリは ?category=light&category=camp のように複数渡せる。
-export const ProductQuerySchema = z.object({
-  q: z.string().max(100).optional(),
-  category: z.array(z.enum(CATEGORY_IDS)).default([]),
-  minPrice: yen.optional(),
-  maxPrice: yen.optional(),
-  inStock: z.enum(["true", "false"]).optional(),
-  sort: z.enum(SORTS).default("recommended"),
-});
+export const ProductQuerySchema = z
+  .object({
+    q: z.string().max(100).optional(),
+    category: z.array(z.enum(CATEGORY_IDS)).default([]),
+    minPrice: yen.optional(),
+    maxPrice: yen.optional(),
+    inStock: z.enum(["true", "false"]).optional(),
+    sort: z.enum(SORTS).default("recommended"),
+  })
+  // 下限が上限より大きい（矛盾した）価格帯はエラーにする（2026-12-02 Keiさん決定）
+  .refine((q) => q.minPrice === undefined || q.maxPrice === undefined || q.minPrice <= q.maxPrice, {
+    message: "価格の下限は上限以下にしてください",
+    path: ["minPrice"],
+  });
 
 export type ProductQuery = z.infer<typeof ProductQuerySchema>;
 

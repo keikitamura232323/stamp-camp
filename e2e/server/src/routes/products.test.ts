@@ -50,6 +50,15 @@ describe("商品API", () => {
     expect(await res.json()).toMatchObject({ error: "invalid_request" });
   });
 
+  it("下限が上限より大きいと400を返し、理由を伝える", async () => {
+    const res = await app.request("/api/products?minPrice=5000&maxPrice=1000");
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({
+      error: "invalid_request",
+      message: "価格の下限は上限以下にしてください",
+    });
+  });
+
   it("GET /api/products/:id は1点を返す", async () => {
     const res = await app.request("/api/products/7");
     expect(res.status).toBe(200);
