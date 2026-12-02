@@ -1,0 +1,15 @@
+# 依存パッケージ
+node_modules/
+
+# 開発中の一時ファイル
+*.log
+.DS_Store
+coverage/
+test-results/
+playwright-report/
+.vite/
+
+# 環境ごとの設定
+.env
+.env.*
+.claude/settings.local.json
