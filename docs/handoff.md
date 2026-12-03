@@ -274,4 +274,4 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - 確認用の Playwright は、壊した版ごとにショップを起動する（`e2e/grader/playwright.config.ts` の `VARIANT_PORTS`。画面の版かサーバーの版かは、版の一覧から自動で選ぶ）。
   - ページオブジェクトを足した：`ShippingPage`、`PaymentPage`、`ReviewPage`、`OrderCompletePage`、部品の `CheckoutSteps`。画面を移る操作は次の画面のオブジェクトを返し、入力の誤りでとどまるときは別のメソッド（`submitExpectingErrors` など）にした。
   - 確認：Playwright は51件を5回くり返して255件すべて通る（`e2e/grader/tests/checkout.spec.ts` は18件）。サーバーのユニットテストは177件、画面は33件。
-  - 仕様に書かれていなかった点（エラーの文言、入力内容の保存、注文番号の形など）は、案として 01 に書いた。Keiさんの確認待ち。
+  - 仕様に書かれていなかった点（エラーの文言、入力内容の保存、注文番号の形など）は、01 に書いた（2026-12-03 Keiさん確認）。
