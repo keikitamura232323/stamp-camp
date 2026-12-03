@@ -358,3 +358,56 @@ main {
 .review-section dd {
   margin: 0;
 }
+
+/* 注文履歴 */
+.orders-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border: 2px solid var(--navy);
+}
+
+.orders-table th,
+.orders-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--brown);
+  text-align: left;
+}
+
+.order-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.5rem;
+}
+
+.order-facts dd {
+  margin: 0;
+}
+
+.confirm-dialog {
+  max-width: 28rem;
+  padding: 1.25rem 1.5rem;
+  border: 4px solid var(--navy);
+  background: var(--white);
+  color: var(--navy);
+}
+
+.confirm-dialog::backdrop {
+  background: rgb(43 58 103 / 50%);
+}
+
+.confirm-dialog h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.button-secondary {
+  background: var(--white);
+  color: var(--navy);
+}

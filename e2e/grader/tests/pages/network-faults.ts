@@ -22,6 +22,10 @@ export class NetworkFaults {
     return this.#fail("**/api/orders");
   }
 
+  async failCancel(): Promise<() => Promise<void>> {
+    return this.#fail("**/api/orders/*/cancel");
+  }
+
   async #fail(url: string): Promise<() => Promise<void>> {
     const handler = (route: Parameters<Parameters<Page["route"]>[1]>[0]) =>
       route.fulfill({ status: 500, body: "error" });

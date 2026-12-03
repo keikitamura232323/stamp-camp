@@ -132,3 +132,62 @@ export function createOrder(
   book.orders.push(order);
   return { ok: true, order };
 }
+
+// キャンセルできるのは「受付済み」だけ
+export function isCancellable(order: Order, variant: Variant): boolean {
+  // 壊した版 orders-02：発送済みの注文もキャンセルできる（キャンセルボタンが出る）
+  if (variant === "orders-02") return order.status !== "cancelled";
+  return order.status === "accepted";
+}
+
+// 画面に返す形。キャンセルできるかどうかはサーバーが決めて添える
+export type OrderView = Order & { cancellable: boolean };
+
+export function toOrderView(order: Order, variant: Variant): OrderView {
+  return { ...order, cancellable: isCancellable(order, variant) };
+}
+
+export type OrderSummary = Pick<Order, "id" | "orderedAt" | "status"> & { total: number };
+
+// 一覧は新しい順（日時が同じなら、番号の大きい順）
+export function listOrders(book: OrderBook): OrderSummary[] {
+  return [...book.orders]
+    .sort((a, b) => Date.parse(b.orderedAt) - Date.parse(a.orderedAt) || (a.id < b.id ? 1 : -1))
+    .map((o) => ({ id: o.id, orderedAt: o.orderedAt, status: o.status, total: o.amounts.total }));
+}
+
+export function findOrder(book: OrderBook, id: string): Order | undefined {
+  return book.orders.find((o) => o.id === id);
+}
+
+export type CancelResult =
+  { ok: true; order: Order } | { ok: false; error: "not_found" | "not_cancellable" };
+
+// キャンセルして、在庫を戻す
+export function cancelOrder(
+  book: OrderBook,
+  stock: Map<number, number>,
+  id: string,
+  variant: Variant,
+): CancelResult {
+  const order = findOrder(book, id);
+  if (!order) return { ok: false, error: "not_found" };
+  if (!isCancellable(order, variant)) return { ok: false, error: "not_cancellable" };
+  for (const line of order.amounts.lines) {
+    stock.set(line.productId, (stock.get(line.productId) ?? 0) + line.quantity);
+  }
+  order.status = "cancelled";
+  return { ok: true, order };
+}
+
+export type ShipResult =
+  { ok: true; order: Order } | { ok: false; error: "not_found" | "not_shippable" };
+
+// 店側の「発送する」。受付済みの注文だけ、発送済みにする
+export function shipOrder(book: OrderBook, id: string): ShipResult {
+  const order = findOrder(book, id);
+  if (!order) return { ok: false, error: "not_found" };
+  if (order.status !== "accepted") return { ok: false, error: "not_shippable" };
+  order.status = "shipped";
+  return { ok: true, order };
+}

@@ -81,9 +81,29 @@ export async function postJson<T>(path: string, body: unknown, signal?: AbortSig
   return (await res.json()) as T;
 }
 
+export type OrderStatus = "accepted" | "shipped" | "cancelled";
+
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  accepted: "受付済み",
+  shipped: "発送済み",
+  cancelled: "キャンセル済み",
+};
+
 export type Order = {
   id: string;
   orderedAt: string;
-  status: "accepted" | "shipped" | "cancelled";
+  status: OrderStatus;
   payment: PaymentMethod;
+  shipping: {
+    name: string;
+    postalCode: string;
+    prefecture: string;
+    address: string;
+    phone: string;
+  };
+  amounts: Omit<Quote, "couponRemoved">;
+  // キャンセルできるかどうか（サーバーが決める）
+  cancellable: boolean;
 };
+
+export type OrderSummary = Pick<Order, "id" | "orderedAt" | "status"> & { total: number };

@@ -9,3 +9,17 @@ export function yen(value: number): string {
 export function maxQuantity(stock: number): number {
   return Math.min(stock, 10);
 }
+
+const dateTimeFormat = new Intl.DateTimeFormat("ja-JP", {
+  timeZone: "Asia/Tokyo",
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+// "2026-11-15T19:30:00+09:00" → "2026年11月15日 19:30"（日本時間）
+export function dateTime(iso: string): string {
+  return dateTimeFormat.format(new Date(iso));
+}

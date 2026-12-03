@@ -1,6 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { PRODUCTS } from "./data/products.ts";
-import { createOrder, japanTime, newOrderBook, type OrderRequest } from "./orders.ts";
+import {
+  cancelOrder,
+  createOrder,
+  findOrder,
+  isCancellable,
+  japanTime,
+  listOrders,
+  newOrderBook,
+  shipOrder,
+  toOrderView,
+  type Order,
+  type OrderRequest,
+} from "./orders.ts";
+import { SERVER_VARIANTS, type Variant } from "./variant.ts";
 
 const shipping = {
   name: " 冒険 花子 ",
@@ -124,4 +137,84 @@ describe("注文を作る", () => {
 
 it("日本時間で記録する", () => {
   expect(japanTime(new Date("2026-12-31T15:30:00Z"))).toBe("2027-01-01T00:30:00+09:00");
+});
+
+describe("注文の一覧・キャンセル・発送", () => {
+  function placed() {
+    const book = newOrderBook();
+    const stock = freshStock();
+    const result = createOrder(book, stock, request(), "normal", now);
+    if (!result.ok) throw new Error("注文を作れませんでした");
+    return { book, stock, order: result.order };
+  }
+
+  it("一覧は新しい順", () => {
+    const { book } = placed();
+    expect(listOrders(book).map((o) => [o.id, o.status, o.total])).toEqual([
+      ["SC-0003", "accepted", 13130],
+      ["SC-0002", "shipped", 13130],
+      ["SC-0001", "shipped", 3980],
+    ]);
+  });
+
+  it("受付済みはキャンセルでき、在庫が戻る", () => {
+    const { book, stock } = placed();
+    expect(stock.get(8)).toBe(2);
+    const result = cancelOrder(book, stock, "SC-0003", "normal");
+    expect(result.ok && result.order.status).toBe("cancelled");
+    expect(stock.get(8)).toBe(3);
+  });
+
+  it("発送済みとキャンセル済みはキャンセルできない", () => {
+    const { book, stock } = placed();
+    expect(cancelOrder(book, stock, "SC-0001", "normal")).toEqual({
+      ok: false,
+      error: "not_cancellable",
+    });
+    cancelOrder(book, stock, "SC-0003", "normal");
+    expect(cancelOrder(book, stock, "SC-0003", "normal")).toEqual({
+      ok: false,
+      error: "not_cancellable",
+    });
+    expect(stock.get(8)).toBe(3); // 二重に戻さない
+  });
+
+  it("ない注文は not_found", () => {
+    const { book, stock } = placed();
+    expect(cancelOrder(book, stock, "SC-9999", "normal")).toEqual({
+      ok: false,
+      error: "not_found",
+    });
+  });
+
+  it("発送できるのは受付済みだけ", () => {
+    const { book } = placed();
+    expect(shipOrder(book, "SC-0003").ok).toBe(true);
+    expect(findOrder(book, "SC-0003")?.status).toBe("shipped");
+    expect(shipOrder(book, "SC-0003")).toEqual({ ok: false, error: "not_shippable" });
+  });
+
+  it("キャンセルできるかどうかを添える", () => {
+    const { book } = placed();
+    const view = (id: string, variant: Variant) =>
+      toOrderView(findOrder(book, id) as Order, variant).cancellable;
+    expect(view("SC-0003", "normal")).toBe(true);
+    expect(view("SC-0001", "normal")).toBe(false);
+  });
+
+  it("orders-02：発送済みもキャンセルできる（キャンセル済みはできない）", () => {
+    const { book, stock } = placed();
+    expect(toOrderView(findOrder(book, "SC-0001") as Order, "orders-02").cancellable).toBe(true);
+    expect(cancelOrder(book, stock, "SC-0001", "orders-02").ok).toBe(true);
+    expect(cancelOrder(book, stock, "SC-0001", "orders-02").ok).toBe(false);
+  });
+
+  it("orders-02 以外の版は、キャンセルの可否を変えない", () => {
+    const { book } = placed();
+    for (const variant of SERVER_VARIANTS.filter((v) => v !== "orders-02")) {
+      for (const order of book.orders) {
+        expect(isCancellable(order, variant)).toBe(isCancellable(order, "normal"));
+      }
+    }
+  });
 });

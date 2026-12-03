@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { CartPage } from "./cart-page.ts";
+import { OrderHistoryPage } from "./order-history-page.ts";
 
 // 共通ヘッダー（部品）
 export class Header {
@@ -15,6 +16,11 @@ export class Header {
     this.cartLink = nav.getByRole("link", { name: /カート/ });
     this.cartBadge = page.getByTestId("cart-badge");
     this.ordersLink = nav.getByRole("link", { name: "注文履歴" });
+  }
+
+  async openOrderHistory(): Promise<OrderHistoryPage> {
+    await this.ordersLink.click();
+    return new OrderHistoryPage(this.#page);
   }
 
   async openCart(): Promise<CartPage> {

@@ -275,3 +275,9 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - ページオブジェクトを足した：`ShippingPage`、`PaymentPage`、`ReviewPage`、`OrderCompletePage`、部品の `CheckoutSteps`。画面を移る操作は次の画面のオブジェクトを返し、入力の誤りでとどまるときは別のメソッド（`submitExpectingErrors` など）にした。
   - 確認：Playwright は51件を5回くり返して255件すべて通る（`e2e/grader/tests/checkout.spec.ts` は18件）。サーバーのユニットテストは177件、画面は33件。
   - 仕様に書かれていなかった点（エラーの文言、入力内容の保存、注文番号の形など）は、01 に書いた（2026-12-03 Keiさん確認）。
+- 2026-12-03：注文履歴（`/orders`）と注文詳細（`/orders/:id`）の画面、キャンセル、店側の「発送する」APIを作った。これで9画面すべてができた（仮の画面 `PlaceholderPage` は消した）。
+  - API：`GET /api/orders`（新しい順）、`GET /api/orders/:id`（キャンセルできるかどうか `cancellable` をサーバーが決めて添える）、`POST /api/orders/:id/cancel`（在庫を戻す。できない注文は409）、`POST /api/shop/orders/:id/ship`（受付済みだけ発送済みにする。画面なし、認証なし）。
+  - 壊した版：orders-02（サーバー。発送済みの注文にもキャンセルボタンが出て、キャンセルもできる）、orders-03（画面。確認ダイアログで「いいえ」を選んでもキャンセルされる）。**これでMVPで作る壊した版14個がすべてそろった**（サーバー8：search-03・04・06、price-01・02・04、checkout-03、orders-02。画面5：cart-01・02、error-01、checkout-05、orders-03。画面＋サーバー1：checkout-01）。
+  - ページオブジェクトを足した：`OrderHistoryPage`（部品の `OrderRow`）、`OrderDetailPage`、部品の `CancelDialog`。テストの準備用の `ShopApi` は、`page.request`（ブラウザとクッキーを共有する）でAPIの注文を作ったり、発送済みにしたりする。中級・上級の「APIで準備して、画面で確かめる」問題の形を、こちらのテストでも試した。
+  - 確認：Playwright は64件を5回くり返して320件すべて通る（`e2e/grader/tests/orders.spec.ts` は13件）。サーバーのユニットテストは192件、画面は35件。
+  - 仕様に書かれていなかった点（確認ダイアログの作り、日時の表示など）は、案として 01 に書いた。Keiさんの確認待ち。

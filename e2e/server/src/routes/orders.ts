@@ -1,5 +1,13 @@
 import { Hono, type Context } from "hono";
-import { createOrder, OrderRequestSchema } from "../orders.ts";
+import {
+  cancelOrder,
+  createOrder,
+  findOrder,
+  listOrders,
+  OrderRequestSchema,
+  shipOrder,
+  toOrderView,
+} from "../orders.ts";
 import { UnknownProductError } from "../pricing.ts";
 import type { SessionEnv } from "../session.ts";
 import type { Variant } from "../variant.ts";
@@ -38,7 +46,7 @@ export function orderRoutes({ variant, processingMs }: OrderRouteOptions): Hono<
       }
       throw error;
     }
-    if (result.ok) return c.json(result.order, 201);
+    if (result.ok) return c.json(toOrderView(result.order, variant), 201);
     switch (result.error) {
       case "invalid_shipping":
         return c.json(
@@ -62,5 +70,33 @@ export function orderRoutes({ variant, processingMs }: OrderRouteOptions): Hono<
     }
   });
 
+  api.get("/orders", (c) => c.json({ items: listOrders(c.get("session").orders) }));
+
+  api.get("/orders/:id", (c) => {
+    const order = findOrder(c.get("session").orders, c.req.param("id"));
+    if (!order) return notFound(c);
+    return c.json(toOrderView(order, variant));
+  });
+
+  api.post("/orders/:id/cancel", (c) => {
+    const { orders, stock } = c.get("session");
+    const result = cancelOrder(orders, stock, c.req.param("id"), variant);
+    if (result.ok) return c.json(toOrderView(result.order, variant));
+    if (result.error === "not_found") return notFound(c);
+    return c.json({ error: "not_cancellable", message: "この注文はキャンセルできません" }, 409);
+  });
+
+  // 店側の操作（練習用に、認証なしで公開している。実務では認証が必要）。画面はない。
+  api.post("/shop/orders/:id/ship", (c) => {
+    const result = shipOrder(c.get("session").orders, c.req.param("id"));
+    if (result.ok) return c.json(toOrderView(result.order, variant));
+    if (result.error === "not_found") return notFound(c);
+    return c.json({ error: "not_shippable", message: "受付済みの注文だけ発送できます" }, 409);
+  });
+
   return api;
+}
+
+function notFound(c: Context) {
+  return c.json({ error: "not_found", message: "注文が見つかりません" }, 404);
 }

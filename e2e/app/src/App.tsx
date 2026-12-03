@@ -5,13 +5,13 @@ import { CheckoutPaymentPage } from "./pages/CheckoutPaymentPage.tsx";
 import { CheckoutReviewPage } from "./pages/CheckoutReviewPage.tsx";
 import { CheckoutShippingPage } from "./pages/CheckoutShippingPage.tsx";
 import { OrderCompletePage } from "./pages/OrderCompletePage.tsx";
+import { OrderDetailPage } from "./pages/OrderDetailPage.tsx";
+import { OrdersPage } from "./pages/OrdersPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
-import { PlaceholderPage } from "./pages/PlaceholderPage.tsx";
 import { ProductDetailPage } from "./pages/ProductDetailPage.tsx";
 import { ProductListPage } from "./pages/ProductListPage.tsx";
 
 // 画面の一覧は docs/prep/01-screens-and-features.md の9画面。
-// まだ作っていない画面は仮の表示。
 export function App() {
   return (
     <>
@@ -25,8 +25,8 @@ export function App() {
           <Route path="/checkout/payment" element={<CheckoutPaymentPage />} />
           <Route path="/checkout/review" element={<CheckoutReviewPage />} />
           <Route path="/orders/:id/complete" element={<OrderCompletePage />} />
-          <Route path="/orders" element={<PlaceholderPage title="注文履歴" />} />
-          <Route path="/orders/:id" element={<PlaceholderPage title="注文詳細" />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </main>

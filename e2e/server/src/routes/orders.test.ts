@@ -82,6 +82,61 @@ describe("注文のAPI", () => {
     expect(res.status).toBe(400);
   });
 
+  it("一覧・詳細・キャンセル・発送", async () => {
+    const call = client();
+    await call("/api/orders", {
+      items: [{ productId: 8, quantity: 1 }],
+      paymentMethod: "bank",
+      shipping,
+    });
+    const list = (await (await call("/api/orders")).json()) as { items: { id: string }[] };
+    expect(list.items.map((o) => o.id)).toEqual(["SC-0003", "SC-0002", "SC-0001"]);
+
+    const detail = await call("/api/orders/SC-0003");
+    expect(await detail.json()).toMatchObject({ status: "accepted", cancellable: true });
+    expect(await (await call("/api/orders/SC-0001")).json()).toMatchObject({
+      status: "shipped",
+      cancellable: false,
+    });
+    expect((await call("/api/orders/SC-9999")).status).toBe(404);
+
+    const cancel = await call("/api/orders/SC-0003/cancel", {});
+    expect(await cancel.json()).toMatchObject({ status: "cancelled", cancellable: false });
+    expect(await (await call("/api/products/8")).json()).toMatchObject({ stock: 3 });
+
+    const again = await call("/api/orders/SC-0003/cancel", {});
+    expect(again.status).toBe(409);
+    expect(await again.json()).toEqual({
+      error: "not_cancellable",
+      message: "この注文はキャンセルできません",
+    });
+  });
+
+  it("店側の「発送する」は、受付済みだけを発送済みにする", async () => {
+    const call = client();
+    await call("/api/orders", {
+      items: [{ productId: 1, quantity: 1 }],
+      paymentMethod: "bank",
+      shipping,
+    });
+    const ship = await call("/api/shop/orders/SC-0003/ship", {});
+    expect(await ship.json()).toMatchObject({ status: "shipped", cancellable: false });
+    const again = await call("/api/shop/orders/SC-0003/ship", {});
+    expect(again.status).toBe(409);
+    expect((await call("/api/shop/orders/SC-9999/ship", {})).status).toBe(404);
+  });
+
+  it("注文は、ほかのブラウザ（識別子）からは見えない", async () => {
+    const call = client();
+    await call("/api/orders", {
+      items: [{ productId: 1, quantity: 1 }],
+      paymentMethod: "bank",
+      shipping,
+    });
+    const other = client();
+    expect((await other("/api/orders/SC-0003")).status).toBe(404);
+  });
+
   it.each(SERVER_VARIANTS)("%s で起動しても、注文の応答に版の名前が出ない", async (variant) => {
     const call = client(variant);
     for (const body of [
@@ -93,6 +148,18 @@ describe("注文のAPI", () => {
       },
     ]) {
       const res = await call("/api/orders", body);
+      const text = (await res.text()) + JSON.stringify([...res.headers]);
+      expect(text).not.toContain(variant);
+      expect(text).not.toMatch(/variant/i);
+    }
+    for (const [path, body] of [
+      ["/api/orders", undefined],
+      ["/api/orders/SC-0001", undefined],
+      ["/api/orders/SC-0001/cancel", {}],
+      ["/api/orders/SC-0003/cancel", {}],
+      ["/api/shop/orders/SC-0002/ship", {}],
+    ] as const) {
+      const res = await call(path, body);
       const text = (await res.text()) + JSON.stringify([...res.headers]);
       expect(text).not.toContain(variant);
       expect(text).not.toMatch(/variant/i);

@@ -15,6 +15,8 @@ export const VARIANT_PORTS = {
   "price-04": 5193,
   "checkout-03": 5194,
   "checkout-01": 5195,
+  "orders-03": 5185,
+  "orders-02": 5196,
 } as const;
 
 export type ShopVariant = keyof typeof VARIANT_PORTS;
