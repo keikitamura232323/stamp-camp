@@ -1,6 +1,7 @@
 import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { latency } from "./latency.ts";
+import { cartRoutes } from "./routes/cart.ts";
 import { productRoutes } from "./routes/products.ts";
 import { session, SessionStore, type SessionEnv } from "./session.ts";
 import type { Variant } from "./variant.ts";
@@ -22,6 +23,7 @@ export function createApp(options: AppOptions): Hono {
   api.use("*", session(options.sessions ?? new SessionStore()));
   api.get("/health", (c) => c.json({ ok: true }));
   api.route("/", productRoutes(variant));
+  api.route("/", cartRoutes(variant));
   // 知らない /api/ のURLは、画面のHTMLではなく404のJSONを返す。
   api.all("*", (c) => c.json({ error: "not_found", message: "見つかりません" }, 404));
   app.route("/api", api);

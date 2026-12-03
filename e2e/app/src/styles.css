@@ -208,3 +208,71 @@ main {
   border: 2px solid var(--navy);
   font: inherit;
 }
+
+/* カート */
+.cart-page {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.cart-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--white);
+  border: 2px solid var(--navy);
+}
+
+.cart-table th,
+.cart-table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--brown);
+  text-align: left;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--navy);
+  text-decoration: underline;
+  font: inherit;
+  cursor: pointer;
+}
+
+.coupon {
+  margin: 1.5rem 0;
+}
+
+.coupon-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.coupon input {
+  padding: 0.4rem;
+  border: 2px solid var(--navy);
+  font: inherit;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: max-content max-content;
+  gap: 0.25rem 2rem;
+  margin: 1rem 0 1.5rem auto;
+  width: max-content;
+}
+
+.summary dd {
+  margin: 0;
+  text-align: right;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

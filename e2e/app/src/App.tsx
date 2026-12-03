@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import { Header } from "./components/Header.tsx";
+import { CartPage } from "./pages/CartPage.tsx";
 import { NotFoundPage } from "./pages/NotFoundPage.tsx";
 import { PlaceholderPage } from "./pages/PlaceholderPage.tsx";
 import { ProductDetailPage } from "./pages/ProductDetailPage.tsx";
@@ -15,7 +16,7 @@ export function App() {
         <Routes>
           <Route path="/" element={<ProductListPage />} />
           <Route path="/items/:id" element={<ProductDetailPage />} />
-          <Route path="/cart" element={<PlaceholderPage title="カート" />} />
+          <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout/shipping" element={<PlaceholderPage title="お届け先" />} />
           <Route path="/checkout/payment" element={<PlaceholderPage title="支払い方法" />} />
           <Route path="/checkout/review" element={<PlaceholderPage title="ご注文内容の確認" />} />

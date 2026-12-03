@@ -4,6 +4,8 @@ import { maxQuantity } from "./format.ts";
 export type CartLine = { productId: number; quantity: number };
 
 export const CART_STORAGE_KEY = "stamp-camp-cart";
+// 適用中のクーポンのコード。購入の確認画面でも使うので、カートと同じく保存しておく。
+export const COUPON_STORAGE_KEY = "stamp-camp-coupon";
 
 // 同じ商品を追加すると、行は増やさず数量を足す。上限は在庫数と10の小さい方。
 export function addToCart(
@@ -22,6 +24,19 @@ export function addToCart(
   return lines.map((l) =>
     l.productId === productId ? { ...l, quantity: Math.min(l.quantity + quantity, limit) } : l,
   );
+}
+
+// 行は位置で指す（壊した版 cart-01 では、同じ商品の行が2つできるため）
+export function setLineQuantity(
+  lines: readonly CartLine[],
+  index: number,
+  quantity: number,
+): CartLine[] {
+  return lines.map((l, i) => (i === index ? { ...l, quantity } : l));
+}
+
+export function removeLine(lines: readonly CartLine[], index: number): CartLine[] {
+  return lines.filter((_, i) => i !== index);
 }
 
 // ヘッダーのバッジは合計数量（商品の種類数ではない）

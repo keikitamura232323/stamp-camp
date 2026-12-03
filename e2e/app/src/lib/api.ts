@@ -27,3 +27,51 @@ export async function getJson<T>(path: string, signal?: AbortSignal): Promise<T>
   if (!res.ok) throw new Error(`${res.status} ${path}`);
   return (await res.json()) as T;
 }
+
+export type PaymentMethod = "cod" | "konbini" | "bank";
+
+export type QuoteLine = {
+  productId: number;
+  name: string;
+  price: number;
+  quantity: number;
+  lineTotal: number;
+  stock: number;
+};
+
+// 金額の内訳（計算はサーバーが行う）
+export type Quote = {
+  lines: QuoteLine[];
+  subtotal: number;
+  coupon: { code: string; description: string; discount: number } | null;
+  discount: number;
+  discountedSubtotal: number;
+  shipping: number;
+  paymentFee: number;
+  total: number;
+  couponRemoved: { code: string; message: string } | null;
+};
+
+// サーバーが理由（message）を付けて断ったとき
+export class RejectedError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+export async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
+  const res = await fetch(path, {
+    method: "POST",
+    signal: signal ?? null,
+    headers: { accept: "application/json", "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (res.status === 422) {
+    const data = (await res.json()) as { message?: unknown };
+    if (typeof data.message === "string") throw new RejectedError(res.status, data.message);
+  }
+  if (!res.ok) throw new Error(`${res.status} ${path}`);
+  return (await res.json()) as T;
+}

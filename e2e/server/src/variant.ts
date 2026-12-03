@@ -5,6 +5,9 @@ export const SERVER_VARIANTS = [
   "search-03", // 価格の上限が「未満」になる
   "search-04", // 「在庫ありのみ」が効かない
   "search-06", // 「価格の高い順」が文字列比較になる
+  "price-01", // 10%引きの端数を四捨五入する
+  "price-02", // 送料無料が「5,000円を超えたら」になる
+  "price-04", // 期限切れのクーポンが通る
 ] as const;
 
 export type ServerVariant = (typeof SERVER_VARIANTS)[number];

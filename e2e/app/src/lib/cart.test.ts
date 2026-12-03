@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addToCart, parseCart, totalQuantity } from "./cart.ts";
+import { addToCart, parseCart, removeLine, setLineQuantity, totalQuantity } from "./cart.ts";
 
 describe("addToCart", () => {
   it("同じ商品を追加すると、行は増やさず数量を足す", () => {
@@ -47,5 +47,28 @@ describe("parseCart", () => {
 
   it("正しい保存内容は読み込める", () => {
     expect(parseCart('[{"productId":1,"quantity":2}]')).toEqual([{ productId: 1, quantity: 2 }]);
+  });
+});
+
+describe("行の数量の変更と削除", () => {
+  const lines = [
+    { productId: 5, quantity: 1 },
+    { productId: 5, quantity: 2 },
+    { productId: 4, quantity: 1 },
+  ];
+
+  it("位置で指した行だけを変える（同じ商品の行が2つあっても）", () => {
+    expect(setLineQuantity(lines, 1, 4)).toEqual([
+      { productId: 5, quantity: 1 },
+      { productId: 5, quantity: 4 },
+      { productId: 4, quantity: 1 },
+    ]);
+  });
+
+  it("位置で指した行だけを消す", () => {
+    expect(removeLine(lines, 0)).toEqual([
+      { productId: 5, quantity: 2 },
+      { productId: 4, quantity: 1 },
+    ]);
   });
 });
