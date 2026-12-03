@@ -27,6 +27,7 @@ Stamp Camp for E2E は、練習用のネットショップアプリに対して�
 | ライセンス | コード PolyForm Noncommercial 1.0.0、問題文 CC BY-NC 4.0、ドット絵とStubbyは全権利を留保 | 決定 |
 | リポジトリ構成 | 1つの `stamp-camp` にまとめ、`e2e`（`app` / `server` / `grader` / `quests`）と `unit`、`site`（紹介ページ）、`docs` に分ける。ビルド済みの画面はコミットし、CIでソースとの一致を確かめる（2026-12-02 Kei。[prep/04](prep/04-decision-guide.md) の論点9） | 決定 |
 | 練習用アプリのフレームワーク | TypeScript。画面は React + Vite + React Router（ビルドにだけ使い、ビルド済みを配る）、サーバーは Hono + zod、Node.js 26 LTS、pnpm（2026-11-29 Kei。理由は [prep/04](prep/04-decision-guide.md) の論点3） | 決定 |
+| E2Eテストの設計 | Page Object Model に基づいて書く。こちらの動作確認用のテストと、問題集で配るテストコード・模範解答が対象。学習者のテストの採点には、MVPでは入れない（詳しくは下の「E2Eテストの書き方」）（2026-12-03 Kei） | 決定 |
 | GitHubアカウント名、ドメイン、日本の商標 | Keiさんが自分で確認する | 未確認 |
 
 ## MVPの構成と範囲
@@ -157,6 +158,21 @@ MVPは、練習用アプリ、採点CLI、問題集の3つです。採点CLIは�
 - **日本語で作る**：サービスの文言と問題文は日本語。用語はクエスト風の言い換え（案）を使う。
 - **作業の仕方**：フェーズを小さく分け、各フェーズの終わりに「次に進む条件」を満たしているかを報告する。迷ったときは、勝手に進めずに相談する。
 
+## E2Eテストの書き方（2026-12-03 Kei決定）
+
+E2Eテストは Page Object Model に基づいて書きます。調べた一次情報は、Martin Fowler「[PageObject](https://martinfowler.com/bliki/PageObject.html)」、Playwright 公式「[Page object models](https://playwright.dev/docs/pom)」、Selenium 公式「[Page object models](https://www.selenium.dev/documentation/test_practices/encouraged/page_object_models/)」です。
+
+- **画面の構造を知るのは、ページオブジェクトだけ**：ロケーターはページオブジェクトの中の1か所にだけ書く。テストは「数量を3にする」「クーポンを適用する」のような操作の名前で書く。
+- **アサーションはテストに書く**：ページオブジェクトには `expect` を書かない（Fowler と Selenium の考え方。Playwright 公式の例はページオブジェクトの中で `expect` を使っているが、そちらには合わせない）。
+- **ページオブジェクトは、文字列ではなくロケーターを渡す**：合計金額なら `cart.total` のようにロケーターのまま渡し、テストが `await expect(cart.total).toHaveText("4,470円")` と書く。文字列を取り出して返すと、Playwright の「表示が変わるまで待ってから確かめる」仕組みが効かず、不安定なテストになるため。
+- **ロケーターは、コンストラクタで `readonly` のフィールドとして作る**：探し方はロール・ラベル・`data-testid` だけ。`page` はページオブジェクトの外に出さない。
+- **画面ごとのページオブジェクトと、部品のオブジェクトに分ける**：画面は商品一覧・商品詳細・カートなど、部品はヘッダー・カートの1行・通信エラーの表示など。
+- **画面を移る操作は、次の画面のページオブジェクトを返す**：画面の流れが変わったら、型のエラーとして気づける。
+- **テストへの渡し方は Playwright の fixture**：`test.extend` でページオブジェクトを登録し、テストは `async ({ cartPage }) => ...` の形で受け取る。
+- **テストが `page` を直接使ってよいのは、ブラウザそのものの操作だけ**：URL の確認（`toHaveURL`）と再読み込み。要素を探すことには使わない。
+- **テストの準備（`localStorage` に入れるカート、`page.route` による通信の失敗）も、専用のオブジェクトにまとめる**：保存のキーやAPIのURLを知るのも1か所にするため。
+- **学習者のテストの採点には、MVPでは入れない**：使っていないことを厳密に見分けにくく、決まっている4つの軸の中身も変わるため。Page Object Model を考え方として扱う問題（上級のレビュー問題など）は、出題の候補にする。
+
 ## 進捗（このリポジトリ側を正とする）
 
 ### 目的の整理（2026-11-29 Kei）
@@ -246,3 +262,8 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - カート画面（`/cart`）：数量の変更、削除、クーポンの適用・置き換え・外す、自動で外れたときの理由、金額の内訳、購入手続きへ。数量を変えて計算し直している間は、金額を「計算中」にする。行は位置で区別する（壊した版 cart-01 で同じ商品の行が2つできるため）。
   - Playwright の確認用テスト `e2e/grader/tests/cart.spec.ts`（16件。price-01・02・04 のサーバーも起動して、画面から壊れ方を確かめる）。全体で33件を5回くり返して、165件すべて通る。サーバーのユニットテストは123件、画面は29件。
   - 仕様に書かれていなかった点（文言、クーポンの保存、送料0円の表示など）は、01 に書いた（2026-12-03 Keiさん確認）。
+- 2026-12-03：こちらの動作確認用のE2Eテストを、Page Object Model の形に書き直した（上の「E2Eテストの書き方」）。
+  - ページオブジェクトと部品は `e2e/grader/tests/pages/`：`ProductListPage`、`ProductDetailPage`、`CartPage`（部品の `CartLine`）、`Header`、`LoadError`。テストの準備用に `CartStorage`（`localStorage` のカート）と `NetworkFaults`（`page.route` による通信の失敗）。
+  - fixture は `e2e/grader/tests/fixtures.ts`。テストはここから `test` と `expect` を読み込み、ページオブジェクトを `async ({ cartPage }) => ...` の形で受け取る。壊した版のショップは `openVariantShop("cart-01")` で、新しいブラウザコンテキストに開く。
+  - テストのファイルで、`page` から要素を探したり `page.route` を使ったりしているところは残っていない（`page` は `toHaveURL` と再読み込みだけ）。
+  - 確認：33件を5回くり返して、165件すべて通る。型チェック、ESLint、Prettier も通る。
