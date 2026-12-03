@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 import { LoadError } from "./load-error.ts";
+import { ShippingPage } from "./shipping-page.ts";
 
 // カートの1行（部品）
 export class CartLine {
@@ -77,5 +78,10 @@ export class CartPage {
 
   async removeCoupon(): Promise<void> {
     await this.removeCouponButton.click();
+  }
+
+  async proceedToCheckout(): Promise<ShippingPage> {
+    await this.checkoutLink.click();
+    return new ShippingPage(this.#page);
   }
 }

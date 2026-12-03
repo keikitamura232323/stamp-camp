@@ -18,6 +18,10 @@ export class NetworkFaults {
     return this.#fail("**/api/cart/coupon");
   }
 
+  async failOrder(): Promise<() => Promise<void>> {
+    return this.#fail("**/api/orders");
+  }
+
   async #fail(url: string): Promise<() => Promise<void>> {
     const handler = (route: Parameters<Parameters<Page["route"]>[1]>[0]) =>
       route.fulfill({ status: 500, body: "error" });

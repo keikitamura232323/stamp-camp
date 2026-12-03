@@ -61,7 +61,7 @@ test("error-01：商品一覧の取得に失敗しても、エラーを出さず
 });
 
 test("画面側の壊した版でも、壊していない機能は正常版と同じに動く", async ({ openVariantShop }) => {
-  for (const variant of ["cart-01", "cart-02", "error-01"] as const) {
+  for (const variant of ["cart-01", "cart-02", "error-01", "checkout-01", "checkout-05"] as const) {
     const { productListPage } = await openVariantShop(variant);
     await productListPage.goto("?q=led");
     await expect(productListPage.cards).toHaveCount(1);

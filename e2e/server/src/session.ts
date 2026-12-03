@@ -2,11 +2,13 @@ import { randomUUID } from "node:crypto";
 import type { Context, MiddlewareHandler } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { PRODUCTS } from "./data/products.ts";
+import { newOrderBook, type OrderBook } from "./orders.ts";
 
 // 閲覧ごとの識別子（ブラウザごと）に分けて持つ状態。
-// どの識別子も、決まった在庫数から始まる（docs/prep/01）。
+// どの識別子も、決まった在庫数と、発送済みのサンプル注文2件から始まる（docs/prep/01）。
 export type SessionState = {
   stock: Map<number, number>;
+  orders: OrderBook;
 };
 
 export const SESSION_COOKIE = "sc_session";
@@ -25,6 +27,7 @@ export class SessionStore {
     const id = randomUUID();
     const state: SessionState = {
       stock: new Map(PRODUCTS.map((p) => [p.id, p.stock])),
+      orders: newOrderBook(),
     };
     this.#sessions.set(id, state);
     if (this.#sessions.size > MAX_SESSIONS) {

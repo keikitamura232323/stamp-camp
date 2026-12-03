@@ -267,3 +267,11 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - fixture は `e2e/grader/tests/fixtures.ts`。テストはここから `test` と `expect` を読み込み、ページオブジェクトを `async ({ cartPage }) => ...` の形で受け取る。壊した版のショップは `openVariantShop("cart-01")` で、新しいブラウザコンテキストに開く。
   - テストのファイルで、`page` から要素を探したり `page.route` を使ったりしているところは残っていない（`page` は `toHaveURL` と再読み込みだけ）。
   - 確認：33件を5回くり返して、165件すべて通る。型チェック、ESLint、Prettier も通る。
+- 2026-12-03：購入フォーム（お届け先・支払い方法・確認）と注文完了の画面、注文を作るAPIを作った。
+  - API：`POST /api/orders`（カートの中身、クーポン、支払い方法、お届け先を送ると、注文を作って201で返す）。入力の誤りは422と欄ごとの理由、在庫不足とクーポンが使えないときは409。注文はブラウザ（閲覧ごとの識別子）ごとに持ち、在庫を減らす。サンプル注文2件も、識別子ごとに入れておく。
+  - 入力チェックのルールは `e2e/server/src/shared/checkout-rules.ts` に1つだけ書き、画面とサーバーの両方から読み込む（版の名前は書かず、壊し方は引数で受け取る）。
+  - 壊した版：checkout-01（画面＋サーバー。郵便番号が6桁でも通る）、checkout-03（サーバー。代金引換の手数料が合計に入らない）、checkout-05（画面。注文後もカートが空にならない）。
+  - 確認用の Playwright は、壊した版ごとにショップを起動する（`e2e/grader/playwright.config.ts` の `VARIANT_PORTS`。画面の版かサーバーの版かは、版の一覧から自動で選ぶ）。
+  - ページオブジェクトを足した：`ShippingPage`、`PaymentPage`、`ReviewPage`、`OrderCompletePage`、部品の `CheckoutSteps`。画面を移る操作は次の画面のオブジェクトを返し、入力の誤りでとどまるときは別のメソッド（`submitExpectingErrors` など）にした。
+  - 確認：Playwright は51件を5回くり返して255件すべて通る（`e2e/grader/tests/checkout.spec.ts` は18件）。サーバーのユニットテストは177件、画面は33件。
+  - 仕様に書かれていなかった点（エラーの文言、入力内容の保存、注文番号の形など）は、案として 01 に書いた。Keiさんの確認待ち。

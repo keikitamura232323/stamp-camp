@@ -276,3 +276,85 @@ main {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 購入フォーム */
+.checkout-page {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.checkout-steps {
+  display: flex;
+  gap: 1.5rem;
+  padding: 0;
+  list-style: none;
+  color: var(--navy);
+}
+
+.checkout-steps [aria-current="step"] {
+  font-weight: bold;
+  border-bottom: 3px solid var(--red);
+}
+
+.checkout-form,
+.review-section {
+  padding: 1rem 1.25rem;
+  margin-bottom: 1rem;
+  background: var(--white);
+  border: 2px solid var(--navy);
+}
+
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-field label {
+  display: block;
+  font-weight: bold;
+}
+
+.form-field input,
+.form-field select {
+  width: 100%;
+  max-width: 24rem;
+  padding: 0.4rem;
+  border: 2px solid var(--navy);
+  font: inherit;
+}
+
+.form-field [aria-invalid="true"] {
+  border-color: var(--red);
+}
+
+.payment-methods {
+  border: none;
+  padding: 0;
+}
+
+.payment-methods label {
+  display: block;
+  margin: 0.4rem 0;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.review-section h2 {
+  margin-top: 0;
+  font-size: 1.2rem;
+}
+
+.review-section dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.5rem;
+}
+
+.review-section dd {
+  margin: 0;
+}

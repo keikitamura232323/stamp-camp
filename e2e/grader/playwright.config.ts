@@ -1,20 +1,32 @@
 import { defineConfig } from "@playwright/test";
+import { SCREEN_VARIANTS, SERVER_VARIANTS } from "../server/src/variant.ts";
 
 // こちらの動作確認用（学習者向けの採点ではない）。
 // 正常版のショップに加えて、壊した版のショップも別のポートで起動する。
+// 画面の版ならビルド済みの画面を、サーバーの版なら起動時の設定を選ぶ（checkout-01 は両方）。
 export const NORMAL_PORT = 5171;
-// 画面側の壊した版（ビルド済みの画面を選ぶ）
-export const SCREEN_VARIANT_PORTS = {
+export const VARIANT_PORTS = {
   "cart-01": 5181,
   "cart-02": 5182,
   "error-01": 5183,
-} as const;
-// サーバー側の壊した版のうち、画面から確かめるもの
-export const SERVER_VARIANT_PORTS = {
+  "checkout-05": 5184,
   "price-01": 5191,
   "price-02": 5192,
   "price-04": 5193,
+  "checkout-03": 5194,
+  "checkout-01": 5195,
 } as const;
+
+export type ShopVariant = keyof typeof VARIANT_PORTS;
+
+function variantEnv(variant: string): Record<string, string> {
+  return {
+    ...((SCREEN_VARIANTS as readonly string[]).includes(variant)
+      ? { STAMP_SCREEN_VARIANT: variant }
+      : {}),
+    ...((SERVER_VARIANTS as readonly string[]).includes(variant) ? { STAMP_VARIANT: variant } : {}),
+  };
+}
 
 function shop(port: number, env: Record<string, string>) {
   return {
@@ -30,11 +42,6 @@ export default defineConfig({
   use: { baseURL: `http://127.0.0.1:${NORMAL_PORT}` },
   webServer: [
     shop(NORMAL_PORT, {}),
-    ...Object.entries(SCREEN_VARIANT_PORTS).map(([variant, port]) =>
-      shop(port, { STAMP_SCREEN_VARIANT: variant }),
-    ),
-    ...Object.entries(SERVER_VARIANT_PORTS).map(([variant, port]) =>
-      shop(port, { STAMP_VARIANT: variant }),
-    ),
+    ...Object.entries(VARIANT_PORTS).map(([variant, port]) => shop(port, variantEnv(variant))),
   ],
 });

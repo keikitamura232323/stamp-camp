@@ -8,6 +8,8 @@ export const SERVER_VARIANTS = [
   "price-01", // 10%引きの端数を四捨五入する
   "price-02", // 送料無料が「5,000円を超えたら」になる
   "price-04", // 期限切れのクーポンが通る
+  "checkout-01", // 郵便番号が6桁でも通る（画面の版 checkout-01 と組で使う）
+  "checkout-03", // 代金引換の手数料が合計に入らない
 ] as const;
 
 export type ServerVariant = (typeof SERVER_VARIANTS)[number];
@@ -22,6 +24,8 @@ export const SCREEN_VARIANTS = [
   "cart-01", // 同じ商品を追加すると、数量が足されず行が2つになる
   "cart-02", // ヘッダーのバッジが種類数になる
   "error-01", // 商品一覧の取得に失敗しても、エラーを出さず「読み込み中」のまま止まる
+  "checkout-01", // 郵便番号が6桁でも通る（サーバーの版 checkout-01 と組で使う）
+  "checkout-05", // 注文後もカートが空にならない
 ] as const;
 
 export type ScreenVariant = (typeof SCREEN_VARIANTS)[number];

@@ -175,7 +175,8 @@ export function quote(request: QuoteRequest, variant: Variant): Quote {
     discountedSubtotal,
     shipping,
     paymentFee,
-    total: discountedSubtotal + shipping + paymentFee,
+    // 壊した版 checkout-03：代金引換の手数料を、合計に入れない（手数料の行には出る）
+    total: discountedSubtotal + shipping + (variant === "checkout-03" ? 0 : paymentFee),
     couponRemoved,
   };
 }

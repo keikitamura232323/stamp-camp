@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from "react";
-import { postJson, type Quote } from "./api.ts";
+import { postJson, type PaymentMethod, type Quote } from "./api.ts";
 import type { CartLine } from "./cart.ts";
 
 export type QuoteState =
@@ -11,6 +11,7 @@ export function useQuote(
   lines: readonly CartLine[],
   coupon: string | null,
   onCouponRemoved: (message: string) => void,
+  paymentMethod?: PaymentMethod | null,
 ): { state: QuoteState; last: Quote | null; retry: () => void } {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ key: string; state: QuoteState } | null>(null);
@@ -22,6 +23,7 @@ export function useQuote(
       : JSON.stringify({
           items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity })),
           ...(coupon === null ? {} : { couponCode: coupon }),
+          ...(paymentMethod ? { paymentMethod } : {}),
         });
   const key = body === null ? null : `${attempt}:${body}`;
   const couponRemoved = useEffectEvent(onCouponRemoved);

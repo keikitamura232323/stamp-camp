@@ -17,6 +17,8 @@ type CartContextValue = {
   setQuantity: (index: number, quantity: number) => void;
   remove: (index: number) => void;
   setCoupon: (code: string | null) => void;
+  // 注文を確定したあとに、カートとクーポンを空にする
+  clear: () => void;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -52,6 +54,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
       if (next.length === 0) setCoupon(null);
     },
     setCoupon,
+    clear: () => {
+      setLines([]);
+      setCoupon(null);
+    },
   };
 
   return <CartContext value={value}>{children}</CartContext>;

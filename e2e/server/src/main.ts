@@ -13,6 +13,7 @@ const app = createApp({
   screenDir,
   variant: config.variant,
   latency: { minMs: config.latencyMinMs, maxMs: config.latencyMaxMs, seed: config.seed },
+  orderProcessingMs: 1000,
 });
 
 serve({ fetch: app.fetch, hostname: HOST, port: config.port }, (info) => {

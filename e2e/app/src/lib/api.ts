@@ -55,9 +55,11 @@ export type Quote = {
 // サーバーが理由（message）を付けて断ったとき
 export class RejectedError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code: string;
+  constructor(status: number, code: string, message: string) {
     super(message);
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -68,10 +70,20 @@ export async function postJson<T>(path: string, body: unknown, signal?: AbortSig
     headers: { accept: "application/json", "content-type": "application/json" },
     body: JSON.stringify(body),
   });
-  if (res.status === 422) {
-    const data = (await res.json()) as { message?: unknown };
-    if (typeof data.message === "string") throw new RejectedError(res.status, data.message);
+  // 入力の誤りや、在庫・クーポンの都合で断られたときは、サーバーの理由をそのまま伝える
+  if (res.status === 409 || res.status === 422) {
+    const data = (await res.json()) as { error?: unknown; message?: unknown };
+    if (typeof data.message === "string") {
+      throw new RejectedError(res.status, String(data.error), data.message);
+    }
   }
   if (!res.ok) throw new Error(`${res.status} ${path}`);
   return (await res.json()) as T;
 }
+
+export type Order = {
+  id: string;
+  orderedAt: string;
+  status: "accepted" | "shipped" | "cancelled";
+  payment: PaymentMethod;
+};
