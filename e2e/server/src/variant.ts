@@ -11,3 +11,14 @@ export type ServerVariant = (typeof SERVER_VARIANTS)[number];
 
 // 正常版は "normal"
 export type Variant = ServerVariant | "normal";
+
+// 画面側の壊した版。画面はビルドするときに版を焼き込み、e2e/app/dist/<版> に置く。
+// 採点CLIは、起動時に環境変数 STAMP_SCREEN_VARIANT でどの画面を配るかを選ぶ。
+// 画面のビルド（e2e/app）も、このリストを使う。
+export const SCREEN_VARIANTS = [
+  "cart-01", // 同じ商品を追加すると、数量が足されず行が2つになる
+  "cart-02", // ヘッダーのバッジが種類数になる
+  "error-01", // 商品一覧の取得に失敗しても、エラーを出さず「読み込み中」のまま止まる
+] as const;
+
+export type ScreenVariant = (typeof SCREEN_VARIANTS)[number];

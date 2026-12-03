@@ -1,10 +1,14 @@
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.ts";
 import { HOST, loadConfig } from "./config.ts";
 
 const config = loadConfig(process.env);
-const screenDir = fileURLToPath(new URL("../../app/dist/normal", import.meta.url));
+const screenDir = fileURLToPath(new URL(`../../app/dist/${config.screenVariant}`, import.meta.url));
+if (!existsSync(`${screenDir}/index.html`)) {
+  throw new Error("ビルド済みの画面が見つかりません。e2e/app で pnpm build を実行してください");
+}
 const app = createApp({
   screenDir,
   variant: config.variant,

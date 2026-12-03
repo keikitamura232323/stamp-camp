@@ -1,11 +1,13 @@
 import { z } from "zod";
-import { SERVER_VARIANTS } from "./variant.ts";
+import { SCREEN_VARIANTS, SERVER_VARIANTS } from "./variant.ts";
 
 // 起動時の設定。採点CLIは環境変数で渡す。
 const ConfigSchema = z
   .object({
     port: z.coerce.number().int().min(1).max(65535).default(5170),
     variant: z.enum(["normal", ...SERVER_VARIANTS]).default("normal"),
+    // 配る画面（e2e/app/dist/<版>）
+    screenVariant: z.enum(["normal", ...SCREEN_VARIANTS]).default("normal"),
     // 応答の遅れ（ミリ秒）。普通の幅は200〜800ms（docs/prep/01）
     latencyMinMs: z.coerce.number().int().min(0).max(5000).default(200),
     latencyMaxMs: z.coerce.number().int().min(0).max(5000).default(800),
@@ -22,6 +24,7 @@ export function loadConfig(env: NodeJS.ProcessEnv): Config {
   return ConfigSchema.parse({
     port: env.STAMP_PORT,
     variant: env.STAMP_VARIANT,
+    screenVariant: env.STAMP_SCREEN_VARIANT,
     latencyMinMs: env.STAMP_LATENCY_MIN_MS,
     latencyMaxMs: env.STAMP_LATENCY_MAX_MS,
     seed: env.STAMP_SEED,

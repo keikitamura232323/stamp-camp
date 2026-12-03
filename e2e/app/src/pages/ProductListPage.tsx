@@ -39,6 +39,10 @@ export function ProductListPage() {
     invalidRange ? null : `/api/products${query === "" ? "" : `?${query}`}`,
   );
 
+  const failed = state.status === "error" || state.status === "not_found";
+  // 壊した版 error-01：通信に失敗しても、エラーを出さず「読み込み中」のまま止まる
+  const hideFailure = __SCREEN_VARIANT__ === "error-01";
+
   const toggleCategory = (id: Filters["categories"][number], checked: boolean) => {
     const categories = checked
       ? [...filters.categories, id]
@@ -138,10 +142,10 @@ export function ProductListPage() {
           {state.status === "ok" && <p data-testid="result-count">{state.data.total}件</p>}
         </div>
 
-        {!invalidRange && state.status === "loading" && <p role="status">読み込み中</p>}
-        {(state.status === "error" || state.status === "not_found") && (
-          <LoadError onRetry={retry} />
+        {!invalidRange && (state.status === "loading" || (failed && hideFailure)) && (
+          <p role="status">読み込み中</p>
         )}
+        {failed && !hideFailure && <LoadError onRetry={retry} />}
         {state.status === "ok" && state.data.items.length === 0 && (
           <p>条件に合う品が見つかりません</p>
         )}

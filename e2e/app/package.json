@@ -4,9 +4,9 @@
   "description": "練習用ショップの画面（開発用のソース。学習者にはビルド済みを配る）",
   "type": "module",
   "scripts": {
-    "build": "tsc -p . && vite build",
+    "build": "tsc -p . && node scripts/build-all.ts",
     "typecheck": "tsc -p .",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run"
   },
   "devDependencies": {
     "@types/react": "19.3.1",

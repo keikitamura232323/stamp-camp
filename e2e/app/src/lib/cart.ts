@@ -13,6 +13,10 @@ export function addToCart(
   stock: number,
 ): CartLine[] {
   const limit = maxQuantity(stock);
+  if (__SCREEN_VARIANT__ === "cart-01") {
+    // 壊した版：同じ商品でも、数量を足さずに行を増やす
+    return [...lines, { productId, quantity: Math.min(quantity, limit) }];
+  }
   const existing = lines.find((l) => l.productId === productId);
   if (!existing) return [...lines, { productId, quantity: Math.min(quantity, limit) }];
   return lines.map((l) =>
@@ -22,6 +26,7 @@ export function addToCart(
 
 // ヘッダーのバッジは合計数量（商品の種類数ではない）
 export function totalQuantity(lines: readonly CartLine[]): number {
+  if (__SCREEN_VARIANT__ === "cart-02") return lines.length; // 壊した版：種類数（行の数）を数える
   return lines.reduce((sum, l) => sum + l.quantity, 0);
 }
 
