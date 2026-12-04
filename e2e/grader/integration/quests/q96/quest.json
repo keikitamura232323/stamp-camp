@@ -1,0 +1,9 @@
+{
+  "id": "q96",
+  "title": "自己採点",
+  "level": "上級",
+  "type": "E2Eにする範囲の設計",
+  "grading": "self",
+  "modelAnswer": "answer.md",
+  "checklist": ["理由を書いた"]
+}

@@ -1,0 +1,8 @@
+{
+  "id": "q93",
+  "title": "何も確かめないテスト",
+  "level": "初級",
+  "type": "AI生成テストのレビュー",
+  "grading": "auto",
+  "targetVariants": ["cart-02"]
+}

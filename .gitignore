@@ -13,3 +13,7 @@ playwright-report/
 .env
 .env.*
 .claude/settings.local.json
+
+# 採点CLIの記録（学習者ごとの結果とスタンプ）と、採点中の一時ファイル
+.stamp-camp/
+e2e/grader/.runs/

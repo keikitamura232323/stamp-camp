@@ -1,0 +1,8 @@
+{
+  "id": "q92",
+  "title": "必ず落ちるテスト",
+  "level": "初級",
+  "type": "AI生成テストのレビュー",
+  "grading": "auto",
+  "targetVariants": ["cart-02"]
+}

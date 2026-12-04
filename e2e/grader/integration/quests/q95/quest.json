@@ -1,0 +1,8 @@
+{
+  "id": "q95",
+  "title": "壊れやすい書き方のテスト",
+  "level": "中級",
+  "type": "不安定なテストの修正",
+  "grading": "auto",
+  "targetVariants": ["cart-02"]
+}
