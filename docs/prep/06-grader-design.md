@@ -134,7 +134,7 @@ pnpm grade q01
 
 ## 作ったもの（2026-12-04）
 
-決定のとおりに作りました。置き場所と、作るときに決めた細かいところです。
+決定のとおりに作りました。置き場所と、作るときに決めた細かいところです（細かいところは 2026-12-04 Keiさん確認）。
 
 - 本体は `e2e/grader/src/`：`cli.ts`（`pnpm grade q01` の入口）、`quest.ts`（問題の設定）、`plan.ts`（流す回数とシード）、`shop.ts`（ショップの起動）、`playwright-run.ts`（採点CLIの設定で Playwright を流し、JSONレポートを読む）、`inspect.ts`（壊れにくい書き方の検査）、`score.ts`（4つの軸とクリアの条件）、`report.ts`（戦果の表示）、`records.ts`（結果とスタンプ）、`run-grade.ts`（1回の採点の流れ）。
 - 学習者のテストは `@playwright/test` を読み込むので、`e2e/quests` を pnpm のワークスペースの1つにし、同じ版の `@playwright/test` を入れた（新しいパッケージは増えない）。
