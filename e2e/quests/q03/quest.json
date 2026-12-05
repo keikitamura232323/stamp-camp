@@ -1,0 +1,8 @@
+{
+  "id": "q03",
+  "title": "受け入れ条件を1つずつ確かめる",
+  "level": "初級",
+  "type": "受け入れ条件からの検証",
+  "grading": "auto",
+  "targetVariants": ["price-04"]
+}

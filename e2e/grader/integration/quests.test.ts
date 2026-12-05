@@ -5,15 +5,17 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { QUESTS_DIR } from "../src/paths.ts";
 import { loadQuest, type LoadedQuest } from "../src/quest.ts";
-import { runGrade } from "../src/run-grade.ts";
+import { GradeError, runGrade } from "../src/run-grade.ts";
 import { isCleared, type Grade } from "../src/score.ts";
 
 // 冒険の書の確認：配ったままのテストはクリアできず、模範解答はクリアできることを、本物の採点で確かめる。
 // 数分かかる（pnpm --filter @stamp-camp/grader test:quests）。
 
-// 配ったままのテストの、期待する点
-const DISTRIBUTED: Record<string, Grade["scores"]> = {
+// 配ったままのテストの、期待する点。"no-tests" は、テストを書く前の状態で配る問題（指示の出し方など）
+const DISTRIBUTED: Record<string, Grade["scores"] | "no-tests"> = {
   q01: { works: 100, stable: 100, protects: 0, robust: 85 },
+  q02: "no-tests",
+  q03: { works: 100, stable: 100, protects: 0, robust: 100 },
 };
 
 // 模範解答は、学習者の作業場所と同じ node_modules を使うよう、e2e/quests の中に写して採点する
@@ -50,8 +52,15 @@ describe("冒険の書", { timeout: 15 * 60 * 1000 }, () => {
   });
 
   it.each(ids)("%s：配ったままのテストは、クリアできない", async (id) => {
-    const { g, cleared } = await grade(loadQuest(QUESTS_DIR, id));
-    expect(g.scores).toEqual(DISTRIBUTED[id]);
+    const quest = loadQuest(QUESTS_DIR, id);
+    const expected = DISTRIBUTED[id];
+    if (expected === "no-tests") {
+      await expect(grade(quest)).rejects.toThrow(GradeError);
+      await expect(grade(quest)).rejects.toThrow("テストのファイル");
+      return;
+    }
+    const { g, cleared } = await grade(quest);
+    expect(g.scores).toEqual(expected);
     expect(cleared).toBe(false);
   });
 

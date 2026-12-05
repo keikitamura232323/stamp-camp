@@ -5,7 +5,11 @@ export function CheckoutSteps({ current }: { current: (typeof STEPS)[number] }) 
   return (
     <ol className="checkout-steps" aria-label="購入の手順">
       {STEPS.map((step, i) => (
-        <li key={step} aria-current={step === current ? "step" : undefined}>
+        <li
+          key={step}
+          aria-current={step === current ? "step" : undefined}
+          data-testid={step === current ? "current-step" : undefined}
+        >
           {i + 1}. {step}
         </li>
       ))}

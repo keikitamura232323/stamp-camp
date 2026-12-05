@@ -241,7 +241,7 @@ export function inspectSource(fileName: string, text: string): Finding[] {
 
 const SOURCE_FILE = /\.[cm]?[jt]s$/;
 
-function listSources(dir: string): string[] {
+export function listSources(dir: string): string[] {
   const files: string[] = [];
   for (const name of readdirSync(dir)) {
     if (name === "node_modules" || name === ".stamp-camp" || name.startsWith(".")) continue;

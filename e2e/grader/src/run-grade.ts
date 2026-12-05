@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { inspectDirectory } from "./inspect.ts";
+import { inspectDirectory, listSources } from "./inspect.ts";
 import { planRuns, type RunSpec } from "./plan.ts";
 import { runPlaywright, type RunOutcome } from "./playwright-run.ts";
 import type { LoadedQuest } from "./quest.ts";
@@ -19,6 +19,13 @@ export async function runGrade(
   const { progress } = options;
   if (!existsSync(quest.workDir)) {
     throw new GradeError(`テストを書く場所がありません（${quest.workDir}）`);
+  }
+
+  // テストのファイルがまだないとき（指示の出し方の問題を始めたばかりなど）は、流さずに案内する
+  if (!listSources(quest.workDir).some((path) => /\.spec\.[jt]s$/.test(path))) {
+    throw new GradeError(
+      `テストのファイル（名前が .spec.ts で終わるもの）がありません。${quest.workDir} に置いてください`,
+    );
   }
 
   // 1. 壊れにくい書き方（ショップは起動しない）

@@ -5,6 +5,6 @@ export class CheckoutSteps {
   readonly current: Locator;
 
   constructor(page: Page) {
-    this.current = page.getByRole("list", { name: "購入の手順" }).locator('[aria-current="step"]');
+    this.current = page.getByRole("list", { name: "購入の手順" }).getByTestId("current-step");
   }
 }
