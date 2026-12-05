@@ -5,5 +5,12 @@
   "type": "module",
   "dependencies": {
     "@playwright/test": "1.65.1"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@types/node": "26.6.7",
+    "typescript": "6.0.3"
   }
 }

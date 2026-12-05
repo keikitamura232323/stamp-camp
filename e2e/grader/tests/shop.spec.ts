@@ -28,6 +28,18 @@ test.describe("商品一覧", () => {
     await expect(productListPage.prices.first()).toHaveText("3,480円");
   });
 
+  test("チェックボックスで、カテゴリと在庫ありのみを選べる", async ({ productListPage }) => {
+    await productListPage.goto();
+    await productListPage.category("灯り").check();
+    await expect(productListPage.category("灯り")).toBeChecked();
+    await expect(productListPage.resultCount).toHaveText("6件");
+    await productListPage.inStockOnly.check();
+    await expect(productListPage.inStockOnly).toBeChecked();
+    await expect(productListPage.resultCount).toHaveText("5件");
+    await productListPage.inStockOnly.uncheck();
+    await expect(productListPage.resultCount).toHaveText("6件");
+  });
+
   test("価格帯は両端を含む", async ({ productListPage }) => {
     await productListPage.goto("?sort=price_asc");
     await productListPage.setPriceRange(1000, 5000);

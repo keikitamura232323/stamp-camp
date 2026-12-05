@@ -254,6 +254,13 @@ importers:
       '@playwright/test':
         specifier: 1.65.1
         version: 1.65.1
+    devDependencies:
+      '@types/node':
+        specifier: 26.6.7
+        version: 26.6.7
+      typescript:
+        specifier: 6.0.3
+        version: 6.0.3
 
   e2e/server:
     dependencies:

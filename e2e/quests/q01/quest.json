@@ -1,0 +1,8 @@
+{
+  "id": "q01",
+  "title": "「1件以上ある」で満足しない",
+  "level": "初級",
+  "type": "AI生成テストのレビュー",
+  "grading": "auto",
+  "targetVariants": ["search-03", "search-04"]
+}

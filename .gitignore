@@ -17,3 +17,6 @@ playwright-report/
 # 採点CLIの記録（学習者ごとの結果とスタンプ）と、採点中の一時ファイル
 .stamp-camp/
 e2e/grader/.runs/
+
+# 模範解答の採点の確認で、一時的に写す場所
+e2e/quests/.answer-check/
