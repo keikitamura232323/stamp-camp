@@ -1,0 +1,8 @@
+{
+  "id": "q04",
+  "title": "待ち時間を決め打ちしない",
+  "level": "中級",
+  "type": "不安定なテストの修正",
+  "grading": "auto",
+  "targetVariants": ["search-06"]
+}

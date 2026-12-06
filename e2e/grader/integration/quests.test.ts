@@ -16,6 +16,10 @@ const DISTRIBUTED: Record<string, Grade["scores"] | "no-tests"> = {
   q01: { works: 100, stable: 100, protects: 0, robust: 85 },
   q02: "no-tests",
   q03: { works: 100, stable: 100, protects: 0, robust: 100 },
+  // 不安定な問題は、決まった乱数の遅れで、毎回同じ回が落ちる
+  q04: { works: 50, stable: 50, protects: 0, robust: 65 },
+  q05: { works: 0, stable: 0, protects: 0, robust: 65 },
+  q06: { works: 100, stable: 100, protects: 0, robust: 100 },
 };
 
 // 模範解答は、学習者の作業場所と同じ node_modules を使うよう、e2e/quests の中に写して採点する

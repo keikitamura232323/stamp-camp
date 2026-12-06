@@ -1,0 +1,8 @@
+{
+  "id": "q06",
+  "title": "通信の失敗を、最後まで確かめる",
+  "level": "中級",
+  "type": "AI生成テストのレビュー",
+  "grading": "auto",
+  "targetVariants": ["error-01"]
+}
