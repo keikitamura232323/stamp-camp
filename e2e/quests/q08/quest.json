@@ -1,0 +1,8 @@
+{
+  "id": "q08",
+  "title": "APIで準備して、画面で確かめる",
+  "level": "上級",
+  "type": "指示の出し方",
+  "grading": "auto",
+  "targetVariants": ["orders-02", "orders-03"]
+}

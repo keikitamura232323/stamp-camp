@@ -1,0 +1,8 @@
+{
+  "id": "q07",
+  "title": "購入フォームの受け入れ条件を網羅する",
+  "level": "中級",
+  "type": "受け入れ条件からの検証",
+  "grading": "auto",
+  "targetVariants": ["checkout-01", "checkout-03", "checkout-05"]
+}
