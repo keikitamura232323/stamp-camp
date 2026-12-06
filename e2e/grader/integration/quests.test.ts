@@ -22,6 +22,7 @@ const DISTRIBUTED: Record<string, Grade["scores"] | "no-tests"> = {
   q06: { works: 100, stable: 100, protects: 0, robust: 100 },
   q07: { works: 100, stable: 100, protects: 0, robust: 100 },
   q08: "no-tests",
+  q09: { works: 100, stable: 100, protects: 0, robust: 85 },
 };
 
 // 模範解答は、学習者の作業場所と同じ node_modules を使うよう、e2e/quests の中に写して採点する

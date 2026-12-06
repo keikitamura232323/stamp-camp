@@ -1,0 +1,8 @@
+{
+  "id": "q09",
+  "title": "長いテストを、ページオブジェクトで読み直す",
+  "level": "上級",
+  "type": "AI生成テストのレビュー",
+  "grading": "auto",
+  "targetVariants": ["cart-01", "price-02", "checkout-05"]
+}
