@@ -323,7 +323,7 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
 
 - 2026-12-07：README とライセンスの文書を置いた（Keiさんの了承を得て、ライセンスの公式の全文を取ってきた）。
   - `LICENSE.md`：3つの扱い（コードは PolyForm Noncommercial 1.0.0、問題文と文書は CC BY-NC 4.0、ドット絵と Stubby は全権利を留保）、`Required Notice:` の行、CC BY-NC の表示のしかた、名前（Stamp Camp、Stubby）の扱い、英語の要約。
-    - 著作権の表記は、GitHub のアカウント名 `keikitamura232323` にした（本名を出さないため。Keiさんの確認待ち。変えるときは LICENSE.md と README）。
+    - 著作権の表記は、GitHub のアカウント名 `keikitamura232323` にした（本名を出さないため。2026-12-07 Kei確認）。
     - `docs/` の文書も、問題文と同じ CC BY-NC 4.0 にした（Keiさんの確認待ち）。
   - `LICENSES/`：PolyForm Noncommercial 1.0.0（PolyForm Project の GitHub の 1.0.0）と CC BY-NC 4.0（creativecommons.org の legalcode.txt）の全文。中身を読んで確かめ、書き換えずに置いた。Prettier の対象から外した。
   - 各 `package.json` に `"license"` を書いた（`SEE LICENSE IN ...`）。問題文の末尾の「ライセンスの文書は公開前に置きます」を、LICENSE.md への案内に直した。
