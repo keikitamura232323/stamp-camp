@@ -225,7 +225,7 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - APIサーバーは Node.js の型の取り除き機能で `.ts` をそのまま動かす（tsx などを入れない）。`127.0.0.1` だけで待ち受け、知らない `/api/` のURLには404のJSON、それ以外のURLには画面のHTMLを返す。画面フォルダの外のファイルを配らないことをテストで確かめた。
   - ビルド済みの画面は `e2e/app/dist/normal` に出し、コミットする（論点9）。
   - 確認：ビルド、型チェック、ESLint、Prettier、ユニットテスト（8件）が通る。Playwright の動作確認テスト（`e2e/grader/tests/smoke.spec.ts`、2件）も、Keiさんの了承を得て Chromium 159（Playwright 1.65 用）を入れ、通ることを確かめた。
-  - まだ置いていないもの：ライセンスの文書とREADME（公式の全文を取ってきて置く）、CI（GitHub Actions、Dependabot）。
+  - まだ置いていないもの：ライセンスの文書とREADME（公式の全文を取ってきて置く）、CI（GitHub Actions、Dependabot）。→ 2026-12-07 どちらも置いた（下の「問題集と公開」）。
 - 2026-12-02：商品30点とサンプル注文2件のデータを作った（[prep/05](prep/05-product-data.md)）。壊した版を見抜くための条件は、`e2e/server/src/data/products.test.ts` で確かめる。「おすすめ順」は、商品ごとの「おすすめ度」が高い順（同じならID順）に決まった（2026-12-02 Kei。01 にも反映）。商品の名前・価格・在庫も、05 の表のとおりで確定（2026-12-02 Kei）。
 - 2026-12-02：商品の一覧・検索のAPIを作った（`e2e/server/src`）。
   - `GET /api/products`（`q`、`category`（複数可）、`minPrice`、`maxPrice`、`inStock=true`、`sort=recommended|price_asc|price_desc|newest`）、`GET /api/products/:id`、`GET /api/categories`。
@@ -330,3 +330,15 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - `README.md`：何を練習するか、4つの軸、10問の一覧、始め方、採点のしくみ、構成、開発する人へ、ライセンス。
   - 始め方は、新しく写したリポジトリで実際に試した（`pnpm install --prod` で9個、Chromium を入れて `pnpm grade q01`、`pnpm start`）。
   - pnpm 12 が、スクリプトの前に依存を確かめ、`--prod` で入れたときに毎回警告を出していた（画面の道具がないため）。`pnpm-workspace.yaml` に `verifyDepsBeforeRun: false` を足して止めた。
+- 2026-12-07：CI（GitHub Actions）と Dependabot を入れた（`.github/workflows/ci.yml`、`.github/dependabot.yml`）。
+  - 流れるとき：`main` への push、プルリクエスト、毎週月曜（UTC 0時）、手動（workflow_dispatch）。
+  - 仕事は3つ：
+    - 「型・書式・ユニットテスト・ビルドの一致」：型チェック、ESLint、Prettier、ユニットテスト、`pnpm build` のあとに `e2e/app/dist` が変わっていないこと（ビルド済みの画面とソースの一致。論点9）。
+    - 「E2E」：動作確認用の Playwright テストと、採点CLIの通しの確認。落ちたときだけ `test-results` を7日残す。
+    - 「冒険の書」（`test:quests`、約25分）：重いので、毎週と手動のときだけ流す。
+  - セキュリティの方針（⓪）に合わせたこと：
+    - Actions は、公開から7日たった中で一番新しい版を、コミットの SHA で固定（checkout v7.0.1、setup-node v7.1.0、upload-artifact v7.0.2）。
+    - 権限は `contents: read` だけ。checkout の `persist-credentials: false`。
+    - pnpm は外部の Action を使わず、`npm install -g pnpm@12.23.0` で入れる。`pnpm install --frozen-lockfile`。
+    - Dependabot は npm と github-actions を毎週。どちらも公開から7日待つ（`cooldown`）。開発用の依存は1つのプルリクエストにまとめる。
+  - 確認：最初の実行（run 47843754542）で、「型・書式…」約30秒、「E2E」約8分で通った（Linux でもビルド済みの画面が一致した）。「冒険の書」は手動か毎週のときだけなので、まだ Linux では流していない。
