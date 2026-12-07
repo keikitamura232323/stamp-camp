@@ -61,4 +61,4 @@ pnpm grade q07
 
 ---
 
-この問題文は [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja) で提供します（ライセンスの文書は公開前に置きます）。
+この問題文は [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/deed.ja) で提供します。全文とほかの部分の扱いは [LICENSE.md](../../../LICENSE.md) を見てください。

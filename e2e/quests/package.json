@@ -1,6 +1,7 @@
 {
   "name": "@stamp-camp/quests",
   "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
   "description": "冒険の書（問題文と、学習者がテストを書く作業場所）",
   "type": "module",
   "dependencies": {

@@ -1,6 +1,7 @@
 {
   "name": "@stamp-camp/app",
   "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
   "description": "練習用ショップの画面（開発用のソース。学習者にはビルド済みを配る）",
   "type": "module",
   "scripts": {

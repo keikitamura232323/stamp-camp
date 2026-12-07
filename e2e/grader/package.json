@@ -1,6 +1,7 @@
 {
   "name": "@stamp-camp/grader",
   "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
   "description": "採点CLI（学習者のPCで動く。AIは呼ばない）",
   "type": "module",
   "scripts": {

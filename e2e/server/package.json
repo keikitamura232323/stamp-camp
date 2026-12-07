@@ -1,6 +1,7 @@
 {
   "name": "@stamp-camp/server",
   "private": true,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
   "description": "練習用ショップのAPIサーバー（ビルド済みの画面も配る）",
   "type": "module",
   "scripts": {

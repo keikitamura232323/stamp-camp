@@ -1,6 +1,7 @@
 {
   "name": "stamp-camp",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE.md",
   "description": "AI時代のE2E実装を練習する、日本語の環境と問題集",
   "type": "module",
   "packageManager": "pnpm@12.23.0",

@@ -9,4 +9,4 @@
 - `answer/pages/`：模範解答だけが使うページオブジェクトや準備用のオブジェクト（例：q08 の `shop-api.ts`）。`work/pages/` と同じく、動作確認用から写し、ずれていないことをテストで確かめる。
 - 採点：リポジトリの直下で `pnpm grade q01`。結果は `work/.stamp-camp/result.json`、スタンプはリポジトリ直下の `.stamp-camp/stamps.json` に残る（どちらも git の管理には入れない）。
 
-問題文のライセンスは CC BY-NC 4.0 の予定です（ライセンス表記は公開前に置きます）。
+問題文（`.md` と `.feature`）のライセンスは CC BY-NC 4.0、コード（配布用のテストと模範解答を含む）は PolyForm Noncommercial 1.0.0 です。詳しくは [LICENSE.md](../../LICENSE.md) を見てください。
