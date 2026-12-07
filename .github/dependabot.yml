@@ -1,0 +1,25 @@
+# 依存の更新の知らせ（プルリクエスト）。
+# pnpm の minimumReleaseAge と同じく、公開から7日たった版だけを提案させる。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      # 画面と開発の道具は、まとめて1つのプルリクエストにする
+      dev-tools:
+        dependency-type: development
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7

@@ -1,0 +1,107 @@
+name: CI
+
+# 使う Action は、公開から7日たった版を、コミットのSHAで固定する（タグは書き換えられるため）。
+# 更新は Dependabot に任せる（.github/dependabot.yml）。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # 週に1回（月曜 9:00 JST）、冒険の書の採点まで含めて流す。
+  # 固定した Playwright とブラウザが、今も動くかの定期的な確認も兼ねる。
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "26"
+  PNPM_VERSION: "12.23.0"
+
+jobs:
+  check:
+    name: 型・書式・ユニットテスト・ビルドの一致
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: pnpm を入れる
+        run: npm install -g "pnpm@${PNPM_VERSION}"
+      - name: 依存を入れる（ロックファイルのとおり）
+        run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm test
+      - name: 画面をビルドし直し、コミットされたビルド済みの画面と一致するか確かめる
+        run: |
+          pnpm build
+          if [ -n "$(git status --porcelain -- e2e/app/dist)" ]; then
+            echo "::error::ビルド済みの画面（e2e/app/dist）が、ソースからビルドしたものと一致しません。pnpm build をしてコミットしてください。"
+            git status --short -- e2e/app/dist
+            exit 1
+          fi
+
+  e2e:
+    name: E2E（動作確認用のテストと、採点CLIの通しの確認）
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: pnpm を入れる
+        run: npm install -g "pnpm@${PNPM_VERSION}"
+      - name: 依存を入れる（ロックファイルのとおり）
+        run: pnpm install --frozen-lockfile
+      - name: Playwright のブラウザを入れる
+        run: pnpm --filter @stamp-camp/grader exec playwright install --with-deps chromium
+      - name: 動作確認用のE2Eテスト（正常版と壊した版のショップ）
+        run: pnpm --filter @stamp-camp/grader smoke
+      - name: 採点CLIの通しの確認（見本のテストが期待どおりの点になるか）
+        run: pnpm --filter @stamp-camp/grader test:integration
+      - name: 失敗したときの記録を残す
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-test-results
+          path: e2e/grader/test-results/
+          retention-days: 7
+
+  quests:
+    name: 冒険の書（配ったままはクリアできず、模範解答は満点か）
+    # 約25分かかるので、週に1回と、手で動かしたときだけ流す
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: pnpm を入れる
+        run: npm install -g "pnpm@${PNPM_VERSION}"
+      - name: 依存を入れる（ロックファイルのとおり）
+        run: pnpm install --frozen-lockfile
+      - name: Playwright のブラウザを入れる
+        run: pnpm --filter @stamp-camp/grader exec playwright install --with-deps chromium
+      - name: 冒険の書の採点の確認
+        run: pnpm --filter @stamp-camp/grader test:quests
