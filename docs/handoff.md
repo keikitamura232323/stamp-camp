@@ -318,3 +318,15 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - 置き場所：[keikitamura232323/stamp-camp](https://github.com/keikitamura232323/stamp-camp)。**非公開**。README・ライセンスの文書・フォントなどがそろったら、公開に切り替える。
   - コミットの作者のメールは、GitHub の noreply のアドレスにした。上げる前に、それまでの30個のコミットも書き換えた（中身は同じ）。書き換える前の履歴を残したバックアップのブランチは、確認が済んだので消した（2026-12-06）。
   - GitHub の操作には gh 2.106.0 を使う。公式のリリースから入れ、チェックサムと署名を確かめた（`~/.local/bin/gh`。Homebrew の自動更新は効かないので、更新は手で入れ直す）。
+
+### 問題集と公開（2026-12-07 開始）
+
+- 2026-12-07：README とライセンスの文書を置いた（Keiさんの了承を得て、ライセンスの公式の全文を取ってきた）。
+  - `LICENSE.md`：3つの扱い（コードは PolyForm Noncommercial 1.0.0、問題文と文書は CC BY-NC 4.0、ドット絵と Stubby は全権利を留保）、`Required Notice:` の行、CC BY-NC の表示のしかた、名前（Stamp Camp、Stubby）の扱い、英語の要約。
+    - 著作権の表記は、GitHub のアカウント名 `keikitamura232323` にした（本名を出さないため。Keiさんの確認待ち。変えるときは LICENSE.md と README）。
+    - `docs/` の文書も、問題文と同じ CC BY-NC 4.0 にした（Keiさんの確認待ち）。
+  - `LICENSES/`：PolyForm Noncommercial 1.0.0（PolyForm Project の GitHub の 1.0.0）と CC BY-NC 4.0（creativecommons.org の legalcode.txt）の全文。中身を読んで確かめ、書き換えずに置いた。Prettier の対象から外した。
+  - 各 `package.json` に `"license"` を書いた（`SEE LICENSE IN ...`）。問題文の末尾の「ライセンスの文書は公開前に置きます」を、LICENSE.md への案内に直した。
+  - `README.md`：何を練習するか、4つの軸、10問の一覧、始め方、採点のしくみ、構成、開発する人へ、ライセンス。
+  - 始め方は、新しく写したリポジトリで実際に試した（`pnpm install --prod` で9個、Chromium を入れて `pnpm grade q01`、`pnpm start`）。
+  - pnpm 12 が、スクリプトの前に依存を確かめ、`--prod` で入れたときに毎回警告を出していた（画面の道具がないため）。`pnpm-workspace.yaml` に `verifyDepsBeforeRun: false` を足して止めた。
