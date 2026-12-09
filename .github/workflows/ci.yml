@@ -16,8 +16,10 @@ on:
 permissions:
   contents: read
 
+# 同じブランチの、同じ種類の実行どうしだけ、古い方を止める。
+# push で、毎週や手動の長い実行（冒険の書）が止まらないようにするため。
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 env:
