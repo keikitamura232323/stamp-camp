@@ -46,12 +46,12 @@ jobs:
       - run: pnpm lint
       - run: pnpm format:check
       - run: pnpm test
-      - name: 画面をビルドし直し、コミットされたビルド済みの画面と一致するか確かめる
+      - name: 画面をビルドし直し、コミットされたビルド済みの画面とフォントに一致するか確かめる
         run: |
           pnpm build
-          if [ -n "$(git status --porcelain -- e2e/app/dist)" ]; then
-            echo "::error::ビルド済みの画面（e2e/app/dist）が、ソースからビルドしたものと一致しません。pnpm build をしてコミットしてください。"
-            git status --short -- e2e/app/dist
+          if [ -n "$(git status --porcelain -- e2e/app/dist e2e/app/fonts)" ]; then
+            echo "::error::ビルド済みの画面（e2e/app/dist）かフォント（e2e/app/fonts）が、ソースから作ったものと一致しません。pnpm build をしてコミットしてください。"
+            git status --short -- e2e/app/dist e2e/app/fonts
             exit 1
           fi
 

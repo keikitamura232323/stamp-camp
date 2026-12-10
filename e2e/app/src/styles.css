@@ -7,7 +7,8 @@
   --white: #fffdf7;
   /* フォントは見出し DotGothic16、本文 Noto Sans JP。入っていないPCでは近い書体で表示する */
   --font-heading: "DotGothic16", "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
-  --font-body: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --font-body:
+    "Noto Sans JP Variable", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
   color: var(--navy);
   background: var(--cream);
   font-family: var(--font-body);

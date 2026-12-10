@@ -9,8 +9,10 @@ const screenDir = fileURLToPath(new URL(`../../app/dist/${config.screenVariant}`
 if (!existsSync(`${screenDir}/index.html`)) {
   throw new Error("ビルド済みの画面が見つかりません。e2e/app で pnpm build を実行してください");
 }
+const fontsDir = fileURLToPath(new URL("../../app/fonts", import.meta.url));
 const app = createApp({
   screenDir,
+  fontsDir,
   variant: config.variant,
   latency: { minMs: config.latencyMinMs, maxMs: config.latencyMaxMs, seed: config.seed },
   orderProcessingMs: 1000,

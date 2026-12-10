@@ -10,6 +10,8 @@ import type { Variant } from "./variant.ts";
 export type AppOptions = {
   // ビルド済みの画面を置いたフォルダ
   screenDir: string;
+  // フォントを置いたフォルダ（e2e/app/fonts）。/fonts/ で配る。画面の版に関係なく同じもの
+  fontsDir?: string;
   variant?: Variant;
   latency?: { minMs: number; maxMs: number; seed: number };
   sessions?: SessionStore;
@@ -31,6 +33,16 @@ export function createApp(options: AppOptions): Hono {
   // 知らない /api/ のURLは、画面のHTMLではなく404のJSONを返す。
   api.all("*", (c) => c.json({ error: "not_found", message: "見つかりません" }, 404));
   app.route("/api", api);
+
+  // フォントを配る。ないフォントは画面のHTMLではなく404にする。
+  if (options.fontsDir !== undefined) {
+    const fontsDir = options.fontsDir;
+    app.use(
+      "/fonts/*",
+      serveStatic({ root: fontsDir, rewriteRequestPath: (path) => path.replace(/^\/fonts/, "") }),
+    );
+    app.get("/fonts/*", (c) => c.text("見つかりません", 404));
+  }
 
   // ビルド済みの画面を配る。知らないURLにも画面のHTMLを返し、
   // 画面側のルーターに任せる（/cart などを直接開けるようにするため）。

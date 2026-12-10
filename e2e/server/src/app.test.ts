@@ -14,6 +14,16 @@ function makeScreenDir(): string {
   return dir;
 }
 
+function makeFontsDir(): string {
+  const parent = mkdtempSync(join(tmpdir(), "stamp-camp-"));
+  writeFileSync(join(parent, "secret.txt"), "SECRET");
+  const dir = join(parent, "fonts");
+  mkdirSync(dir);
+  writeFileSync(join(dir, "fonts.css"), "@font-face{}");
+  writeFileSync(join(dir, "a.woff2"), "WOFF2");
+  return dir;
+}
+
 describe("createApp", () => {
   const app = createApp({ screenDir: makeScreenDir() });
 
@@ -37,6 +47,34 @@ describe("createApp", () => {
 
   it.each(["/../secret.txt", "/%2e%2e/secret.txt", "/..%2fsecret.txt"])(
     "画面フォルダの外のファイルは配らない（%s）",
+    async (path) => {
+      const res = await app.request(path);
+      expect(await res.text()).not.toContain("SECRET");
+    },
+  );
+});
+
+describe("createApp のフォント", () => {
+  const app = createApp({ screenDir: makeScreenDir(), fontsDir: makeFontsDir() });
+
+  it("/fonts/ でフォントと読み込み用のCSSを配る", async () => {
+    const font = await app.request("/fonts/a.woff2");
+    expect(font.status).toBe(200);
+    expect(font.headers.get("content-type")).toBe("font/woff2");
+    expect(await font.text()).toBe("WOFF2");
+    const css = await app.request("/fonts/fonts.css");
+    expect(css.status).toBe(200);
+    expect(css.headers.get("content-type")).toContain("text/css");
+  });
+
+  it("ないフォントには、画面のHTMLではなく404を返す", async () => {
+    const res = await app.request("/fonts/none.woff2");
+    expect(res.status).toBe(404);
+    expect(await res.text()).not.toContain("<title>shop</title>");
+  });
+
+  it.each(["/fonts/../secret.txt", "/fonts/%2e%2e/secret.txt", "/fonts/..%2fsecret.txt"])(
+    "フォントのフォルダの外のファイルは配らない（%s）",
     async (path) => {
       const res = await app.request(path);
       expect(await res.text()).not.toContain("SECRET");

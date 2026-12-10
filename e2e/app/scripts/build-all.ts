@@ -1,4 +1,6 @@
 // 正常版と、画面側の壊した版をすべてビルドする（e2e/app/dist/<版>）。
+// フォント（e2e/app/fonts）も、パッケージから写し直す。
+import "./copy-fonts.ts";
 import { rmSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { build } from "vite";

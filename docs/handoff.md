@@ -246,7 +246,7 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
     - 上限を超えてカートに追加したときは、上限で止めて、いつもの「カートに追加しました」を出す。
     - カートが空のときは、ヘッダーのバッジを出さない。
     - 価格帯の入力は、検索語と違って待たずにすぐ検索する。
-    - フォント（DotGothic16、Noto Sans JP）は、まだ読み込んでいない（入っていないPCでは近い書体で出る）。学習者のPCから外部に通信しないよう、フォントのファイルをリポジトリに置く形を考えている（ファイルのダウンロードが要るので、そのときに相談する）。
+    - フォント（DotGothic16、Noto Sans JP）は、まだ読み込んでいない（入っていないPCでは近い書体で出る）。学習者のPCから外部に通信しないよう、フォントのファイルをリポジトリに置く形を考えている（ファイルのダウンロードが要るので、そのときに相談する）。→ 2026-12-10 置いた（下の「問題集と公開」）。
   - 画面側の壊した版とビルド時の焼き込みは、2026-12-03 に作った（下記）。
 - 2026-12-03：画面側の壊した版を、ビルド時に焼き込む仕組みを作った。
   - 版の一覧は `e2e/server/src/variant.ts` の `SCREEN_VARIANTS`（サーバーの版と同じ場所。画面のビルドもここを読む）。今は cart-01・cart-02・error-01。
@@ -356,3 +356,15 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
     - 手順：#3 のブランチを手元に取り、`pnpm build` でビルドし直して、`e2e/app/dist` をコミットに足して push。CI が通ってから squash で取り込んだ。
     - 変わったのは画面のJS7つと、それを読む `index.html`。2回ビルドしても同じで、ファイル名は CI（Linux）が作ったものとも一致した。
     - **画面のビルドが変わる更新（vite など）は、これからも同じ手順で取り込む**。Dependabot はビルドし直したファイルをコミットしないので、そのままでは「ビルドの一致」で落ちる。
+- 2026-12-10：フォント（DotGothic16、Noto Sans JP）をリポジトリに置き、画面で読み込むようにした（Keiさんの了承を得て）。
+  - 取り先：Fontsource の npm パッケージ `@fontsource/dotgothic16` と `@fontsource-variable/noto-sans-jp`（どちらも 5.3.1。5.3.2 は公開から7日たっていなかった）。pnpm で、`e2e/app` の開発用の依存として入れた。どちらも、ほかのパッケージへの依存とインストール時のスクリプトがない。学習者が入れる依存は増えていない。
+  - Google の公式（google/fonts）の TTF を使わなかった理由：Web向けの woff2 に変える道具が別に要り、更新を Dependabot で追えないため。
+  - 置き方：`e2e/app/scripts/copy-fonts.ts` が、パッケージから woff2 のファイル（247個）だけを `e2e/app/fonts/` に写し、読み込み用の `fonts.css` を作る。`pnpm build`（`build-all.ts`）のたびに作り直す。
+    - サーバーが `/fonts/` で配る（`fontsDir`）。ないフォントは404にする。フォルダの外のファイルを配らないことをテストで確かめた。
+    - 画面の `index.html` は `<link rel="stylesheet" href="/fonts/fonts.css" vite-ignore />` で読む。`vite-ignore` を付けないと、Vite がフォントを画面の版ごとに取り込み、7つ分になる。
+    - Noto Sans JP は可変フォントの版で、名前は `Noto Sans JP Variable`（`styles.css` の `--font-body` の先頭に足した）。
+    - ブラウザは、表示する文字を含むファイルだけを読む（文字の範囲ごとに分かれている）。外部への通信がないことを、ブラウザで確かめた。
+  - CI の「ビルドの一致」で、`e2e/app/fonts` もソースから作ったものと一致するかを確かめるようにした。Prettier の対象からは外した。
+  - ライセンス：Fontsource の LICENSE は、Noto Sans JP の著作権の行が公式と違っていた（「Google Inc.」だけ。公式は Adobe と予約フォント名 'Source'）。そのため、Google Fonts の公式の `OFL.txt` を、書き換えずに `LICENSES/OFL-1.1-DotGothic16.txt`・`LICENSES/OFL-1.1-NotoSansJP.txt` に置いた。`LICENSE.md` と README に、同梱しているフォントの項を足した。
+  - フォントのパッケージの更新も Dependabot が届ける。取り込むときは、vite と同じく `pnpm build` で作り直したファイル（`e2e/app/fonts`、`e2e/app/dist`）をコミットに足す。
+  - 確認：型チェック、ESLint、Prettier、ユニットテスト（画面35・サーバー197・採点CLI102）、動作確認用の Playwright（65件を3回くり返して195件）、採点CLIの通しの確認（5件）が通る。
