@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stamp Camp for E2E｜AIが書いたE2Eテストを、守れるものにする練習</title>
+    <meta
+      name="description"
+      content="日本語で取り組む、Playwright のE2Eテストの練習環境と問題集。わざと壊した版のショップでも落ちるかまで含めた4つの軸で、手元のPCで自動採点します。"
+    />
+    <link rel="stylesheet" href="fonts/fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="logo" href="#top">Stamp Camp <span>for E2E</span></a>
+      <nav aria-label="ページ内">
+        <a href="#axes">4つの軸</a>
+        <a href="#result">戦果</a>
+        <a href="#quests">冒険の書</a>
+        <a href="#start">始め方</a>
+        <a href="https://github.com/keikitamura232323/stamp-camp">GitHub</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-text">
+          <p class="eyebrow">Playwright のE2Eテストの練習環境と問題集</p>
+          <h1>AIが書いたE2Eテストを、<br />見極めて、直して、<br />守れるものにする。</h1>
+          <p class="lead">
+            練習用のネットショップ「冒険者の道具屋」に、自分で書いた（またはAIに書かせた）テストを流します。<strong>わざと壊した版のショップでも落ちるか</strong>まで含めた4つの軸で、手元のPCで自動採点します。
+          </p>
+          <ul class="promises">
+            <li>無料</li>
+            <li>採点は手元で。AIを呼ばない</li>
+            <li>どのAIで取り組んでもよい</li>
+          </ul>
+          <p class="actions">
+            <a class="button primary" href="#start">出発する</a>
+            <a class="button" href="https://github.com/keikitamura232323/stamp-camp"
+              >GitHub で見る</a
+            >
+          </p>
+        </div>
+        <figure class="stubby">
+          <svg
+            viewBox="0 0 16 16"
+            role="img"
+            aria-label="道具屋の店主 Stubby"
+            shape-rendering="crispEdges"
+          >
+            <rect class="n" x="4" y="1" width="8" height="1" />
+            <rect class="n" x="3" y="2" width="1" height="1" />
+            <rect class="b" x="4" y="2" width="8" height="1" />
+            <rect class="n" x="12" y="2" width="1" height="1" />
+            <rect class="n" x="2" y="3" width="1" height="1" />
+            <rect class="b" x="3" y="3" width="10" height="1" />
+            <rect class="n" x="13" y="3" width="1" height="1" />
+            <rect class="n" x="2" y="4" width="1" height="1" />
+            <rect class="b" x="3" y="4" width="3" height="1" />
+            <rect class="n" x="6" y="4" width="1" height="1" />
+            <rect class="b" x="7" y="4" width="2" height="1" />
+            <rect class="n" x="9" y="4" width="1" height="1" />
+            <rect class="b" x="10" y="4" width="3" height="1" />
+            <rect class="n" x="13" y="4" width="1" height="1" />
+            <rect class="n" x="2" y="5" width="1" height="1" />
+            <rect class="b" x="3" y="5" width="10" height="1" />
+            <rect class="n" x="13" y="5" width="1" height="1" />
+            <rect class="n" x="2" y="6" width="1" height="1" />
+            <rect class="b" x="3" y="6" width="3" height="1" />
+            <rect class="c" x="6" y="6" width="4" height="1" />
+            <rect class="b" x="10" y="6" width="3" height="1" />
+            <rect class="n" x="13" y="6" width="1" height="1" />
+            <rect class="n" x="3" y="7" width="1" height="1" />
+            <rect class="b" x="4" y="7" width="8" height="1" />
+            <rect class="n" x="12" y="7" width="1" height="1" />
+            <rect class="n" x="2" y="8" width="2" height="1" />
+            <rect class="r" x="4" y="8" width="8" height="1" />
+            <rect class="n" x="12" y="8" width="2" height="1" />
+            <rect class="n" x="1" y="9" width="1" height="1" />
+            <rect class="b" x="2" y="9" width="1" height="1" />
+            <rect class="n" x="3" y="9" width="1" height="1" />
+            <rect class="r" x="4" y="9" width="2" height="1" />
+            <rect class="c" x="6" y="9" width="4" height="1" />
+            <rect class="r" x="10" y="9" width="2" height="1" />
+            <rect class="n" x="12" y="9" width="1" height="1" />
+            <rect class="b" x="13" y="9" width="1" height="1" />
+            <rect class="n" x="14" y="9" width="1" height="1" />
+            <rect class="n" x="1" y="10" width="1" height="1" />
+            <rect class="b" x="2" y="10" width="1" height="1" />
+            <rect class="n" x="3" y="10" width="1" height="1" />
+            <rect class="r" x="4" y="10" width="2" height="1" />
+            <rect class="c" x="6" y="10" width="4" height="1" />
+            <rect class="r" x="10" y="10" width="2" height="1" />
+            <rect class="n" x="12" y="10" width="1" height="1" />
+            <rect class="b" x="13" y="10" width="1" height="1" />
+            <rect class="n" x="14" y="10" width="1" height="1" />
+            <rect class="n" x="2" y="11" width="2" height="1" />
+            <rect class="r" x="4" y="11" width="8" height="1" />
+            <rect class="n" x="12" y="11" width="2" height="1" />
+            <rect class="n" x="2" y="12" width="1" height="1" />
+            <rect class="b" x="3" y="12" width="1" height="1" />
+            <rect class="r" x="4" y="12" width="8" height="1" />
+            <rect class="b" x="12" y="12" width="1" height="1" />
+            <rect class="n" x="13" y="12" width="1" height="1" />
+            <rect class="n" x="3" y="13" width="10" height="1" />
+            <rect class="n" x="3" y="14" width="1" height="1" />
+            <rect class="b" x="4" y="14" width="2" height="1" />
+            <rect class="n" x="6" y="14" width="1" height="1" />
+            <rect class="n" x="9" y="14" width="1" height="1" />
+            <rect class="b" x="10" y="14" width="2" height="1" />
+            <rect class="n" x="12" y="14" width="1" height="1" />
+            <rect class="n" x="3" y="15" width="4" height="1" />
+            <rect class="n" x="9" y="15" width="4" height="1" />
+          </svg>
+          <figcaption>店主の Stubby</figcaption>
+        </figure>
+      </section>
+
+      <section id="axes" class="section">
+        <h2>戦果は4つの軸で</h2>
+        <p class="section-lead">
+          AIでテストを書くのは速くなりました。けれど「通るのに何も守っていないテスト」も、同じ速さで増えます。Stamp
+          Camp は、通るかどうかだけでは点をあげません。
+        </p>
+        <ol class="axes">
+          <li>
+            <h3>動く</h3>
+            <p>正常版のショップで、テストが通る。</p>
+          </li>
+          <li>
+            <h3>守れている</h3>
+            <p><strong>わざと壊した版</strong>のショップで、テストが落ちる。</p>
+          </li>
+          <li>
+            <h3>安定している</h3>
+            <p>応答の速さを変えて何度流しても、結果が変わらない。</p>
+          </li>
+          <li>
+            <h3>壊れにくい書き方</h3>
+            <p>固定の待ち時間を使わない。ロールやテスト用のIDで要素を探す。</p>
+          </li>
+        </ol>
+      </section>
+
+      <section id="result" class="section">
+        <h2>戦果の例</h2>
+        <p class="section-lead">
+          1問目の q01
+          を、配ったまま（AIが書いたテストの例）と、直したあとで採点した、本物の出力です。配ったままのテストは通りますが、壊した版を1つも見抜けません。
+        </p>
+        <div class="results">
+          <figure class="terminal">
+            <figcaption>配ったまま <code>pnpm grade q01</code></figcaption>
+            <pre>
+=== 戦果：q01「「1件以上ある」で満足しない」 ===
+
+  動く　　　　　　 ■■■■■■■■■■ 100点
+  安定している　　 ■■■■■■■■■■ 100点
+  守れている　　　 □□□□□□□□□□   0点
+  壊れにくい書き方 ■■■■■■■■■□  85点
+
+■ 壊した版
+  × search-03：見抜けなかった
+  × search-04：見抜けなかった
+
+■ 壊れやすい書き方
+  −15 CSS や XPath で要素を探している：search.spec.ts:10 ほか
+      画面の作りが変わると壊れます。getByRole、getByLabel、
+      getByText、getByTestId で探してください</pre>
+          </figure>
+          <figure class="terminal cleared">
+            <figcaption>直したあと <code>pnpm grade q01</code></figcaption>
+            <pre>
+=== 戦果：q01「「1件以上ある」で満足しない」 ===
+
+  動く　　　　　　 ■■■■■■■■■■ 100点
+  安定している　　 ■■■■■■■■■■ 100点
+  守れている　　　 ■■■■■■■■■■ 100点
+  壊れにくい書き方 ■■■■■■■■■■ 100点
+
+■ 壊した版
+  ○ search-03：見抜いた（価格帯は、下限と上限ちょうどの品も含む）
+  ○ search-04：見抜いた（在庫ありのみにすると、在庫切れの品が出ない）
+
+★ クリア！ スタンプを押しました。</pre>
+            <span class="stamp" aria-hidden="true">CLEAR</span>
+          </figure>
+        </div>
+      </section>
+
+      <section id="quests" class="section">
+        <h2>冒険の書（最初の10問）</h2>
+        <p class="section-lead">
+          初級3問・中級4問・上級3問。5つの出題の型で、E2Eテストの実装を練習します。
+        </p>
+        <ol class="quests">
+          <li class="quest">
+            <p class="quest-no">q01</p>
+            <h3>「1件以上ある」で満足しない</h3>
+            <p class="quest-topic">題材：検索の絞り込み</p>
+            <p class="tags">
+              <span class="tag lv1">初級</span><span class="tag">AI生成テストのレビュー</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q02</p>
+            <h3>AIに仕様を伝える</h3>
+            <p class="quest-topic">題材：カート</p>
+            <p class="tags">
+              <span class="tag lv1">初級</span><span class="tag">指示の出し方</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q03</p>
+            <h3>受け入れ条件を1つずつ確かめる</h3>
+            <p class="quest-topic">題材：クーポン</p>
+            <p class="tags">
+              <span class="tag lv1">初級</span><span class="tag">受け入れ条件からの検証</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q04</p>
+            <h3>待ち時間を決め打ちしない</h3>
+            <p class="quest-topic">題材：検索と並び替え</p>
+            <p class="tags">
+              <span class="tag lv2">中級</span><span class="tag">不安定なテストの修正</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q05</p>
+            <h3>「計算中」のあいだに読まない</h3>
+            <p class="quest-topic">題材：カートの金額</p>
+            <p class="tags">
+              <span class="tag lv2">中級</span><span class="tag">不安定なテストの修正</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q06</p>
+            <h3>通信の失敗を、最後まで確かめる</h3>
+            <p class="quest-topic">題材：通信の失敗</p>
+            <p class="tags">
+              <span class="tag lv2">中級</span><span class="tag">AI生成テストのレビュー</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q07</p>
+            <h3>購入フォームの受け入れ条件を網羅する</h3>
+            <p class="quest-topic">題材：購入フォーム</p>
+            <p class="tags">
+              <span class="tag lv2">中級</span><span class="tag">受け入れ条件からの検証</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q08</p>
+            <h3>APIで準備して、画面で確かめる</h3>
+            <p class="quest-topic">題材：注文のキャンセル</p>
+            <p class="tags">
+              <span class="tag lv3">上級</span><span class="tag">指示の出し方</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q09</p>
+            <h3>長いテストを、ページオブジェクトで読み直す</h3>
+            <p class="quest-topic">題材：カートから注文まで</p>
+            <p class="tags">
+              <span class="tag lv3">上級</span><span class="tag">AI生成テストのレビュー</span>
+            </p>
+          </li>
+          <li class="quest">
+            <p class="quest-no">q10</p>
+            <h3>どこまでをE2Eにするか（自己採点）</h3>
+            <p class="quest-topic">題材：機能一覧</p>
+            <p class="tags">
+              <span class="tag lv3">上級</span><span class="tag">E2Eにする範囲の設計</span>
+            </p>
+          </li>
+        </ol>
+
+        <h3 class="sub">わざと壊した版の例</h3>
+        <p>
+          ショップには、機能ごとに14個の「壊した版」があります。どこを壊しているかはソースで見られますが、先に読まずに仕様から考えるのがおすすめです。
+        </p>
+        <ul class="variants">
+          <li><code>search-03</code>価格の上限が「未満」になり、上限ちょうどの商品が消える</li>
+          <li>
+            <code>search-06</code>「価格の高い順」が文字列の比較になり、980円が1,200円より上に来る
+          </li>
+          <li><code>price-01</code>10%引きの端数を、切り捨てではなく四捨五入する</li>
+          <li><code>price-02</code>送料無料が「5,000円以上」ではなく「5,000円を超えたら」になる</li>
+          <li><code>cart-01</code>同じ商品を2回追加すると、数量が足されずに行が2つになる</li>
+          <li>
+            <code>orders-03</code>確認ダイアログで「いいえ」を選んでも、注文がキャンセルされる
+          </li>
+        </ul>
+      </section>
+
+      <section id="shop" class="section">
+        <h2>練習用のショップ</h2>
+        <p class="section-lead">
+          商品の検索と絞り込み、カート、クーポン、複数ステップの購入フォーム、注文履歴とキャンセル。手元で、小さなAPIサーバーと一緒に動きます。
+        </p>
+        <div class="shots">
+          <figure>
+            <img
+              src="images/shop-list.png"
+              alt="商品一覧の画面。検索、カテゴリ、価格帯の絞り込みと、商品のカード"
+              width="960"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption>商品一覧</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="images/shop-item.png"
+              alt="商品詳細の画面。在庫と数量、カートに追加のボタン"
+              width="960"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption>商品詳細</figcaption>
+          </figure>
+          <figure>
+            <img
+              src="images/shop-cart.png"
+              alt="カートの画面。3つの商品と、適用中のクーポン、金額の内訳"
+              width="960"
+              height="720"
+              loading="lazy"
+            />
+            <figcaption>カートとクーポン</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="start" class="section">
+        <h2>始め方</h2>
+        <p class="section-lead">必要なものは、Node.js 26 以上、pnpm 12、git です。</p>
+        <ol class="steps">
+          <li>
+            <h3>写して、入れる</h3>
+            <pre class="command">
+git clone https://github.com/keikitamura232323/stamp-camp.git
+cd stamp-camp
+pnpm install --prod
+pnpm --filter @stamp-camp/grader exec playwright install chromium</pre>
+          </li>
+          <li>
+            <h3>1問目に挑む</h3>
+            <pre class="command">pnpm grade q01</pre>
+            <p>
+              問題文を読んで <code>e2e/quests/q01/work/</code> のテストを直し、もう一度流します。
+            </p>
+          </li>
+          <li>
+            <h3>スタンプを集める</h3>
+            <p>4つの軸がクリアの条件を満たすと、スタンプが押されます。</p>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>
+        Stamp Camp はソース公開のプロジェクトで、非営利の利用に限ります。コードは PolyForm
+        Noncommercial 1.0.0、問題文と文書は CC BY-NC 4.0、ドット絵と Stubby
+        はすべての権利を留保しています。詳しくは
+        <a href="https://github.com/keikitamura232323/stamp-camp/blob/main/LICENSE.md">LICENSE.md</a
+        >。
+      </p>
+      <p>フォント：DotGothic16、Noto Sans JP（SIL Open Font License 1.1）</p>
+    </footer>
+  </body>
+</html>

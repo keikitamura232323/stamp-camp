@@ -368,3 +368,12 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
   - ライセンス：Fontsource の LICENSE は、Noto Sans JP の著作権の行が公式と違っていた（「Google Inc.」だけ。公式は Adobe と予約フォント名 'Source'）。そのため、Google Fonts の公式の `OFL.txt` を、書き換えずに `LICENSES/OFL-1.1-DotGothic16.txt`・`LICENSES/OFL-1.1-NotoSansJP.txt` に置いた。`LICENSE.md` と README に、同梱しているフォントの項を足した。
   - フォントのパッケージの更新も Dependabot が届ける。取り込むときは、vite と同じく `pnpm build` で作り直したファイル（`e2e/app/fonts`、`e2e/app/dist`）をコミットに足す。
   - 確認：型チェック、ESLint、Prettier、ユニットテスト（画面35・サーバー197・採点CLI102）、動作確認用の Playwright（65件を3回くり返して195件）、採点CLIの通しの確認（5件）が通る。
+- 2026-12-10：紹介ページ（`site/`）の下書きを作り、Keiさんが確認した。
+  - 見本として7つのページを見た（Stryker Mutator、Codepip、Exercism、UI Test Automation Playground、Advent of Code、Flexbox Froggy、Oh My Git!）。組み立て方だけを借り、見た目は決めてある配色・フォント・オリジナルのドット絵で作る（2026-12-10 Kei了承）。
+  - 構成：最初の画面（キャッチコピー、Stubby、「出発する」）→ 4つの軸 → 戦果の例（q01 を配ったままと直したあとで採点した、本物の出力）→ 冒険の書の10問のカードと、壊した版の例6つ → ショップの画面（3枚）→ 始め方。
+  - 素の HTML と CSS（ビルドなし）。スクリーンショットは `e2e/grader/scripts/site-screenshots.ts` で、遅れなしの正常版を決まった手順で撮る。
+  - フォントの `fonts.css` の URL を、`/fonts/...` から `./...`（CSS からの相対）に変えた。ショップでも紹介ページでも同じファイルを使えるようにするため。ビルド済みの画面は変わらない。
+  - 手元で見るときは `node site/serve.ts`（`.claude/launch.json` の `site`）。
+  - Stubby のドット絵は、最初の画面に約256pxで出す（2026-12-10 Kei決定）。ドット絵と Stubby は全権利を留保のままで、ページの下の表示にもそう書いた。
+  - 公開（GitHub Pages へ置く仕組み）は、リポジトリを公開にするときに作る。
+

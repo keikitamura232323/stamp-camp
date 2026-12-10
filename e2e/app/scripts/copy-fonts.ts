@@ -26,7 +26,7 @@ function convertCss(css: string): { css: string; files: string[] } {
       throw new Error(`woff2 が1つではない src があります: ${src}`);
     }
     files.push(file);
-    return `src: url(/fonts/${file}) format('${format}');`;
+    return `src: url(./${file}) format('${format}');`;
   });
   return { css: out, files };
 }

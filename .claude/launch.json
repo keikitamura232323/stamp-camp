@@ -6,6 +6,12 @@
       "runtimeExecutable": "node",
       "runtimeArgs": ["e2e/server/src/main.ts"],
       "port": 5170
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["site/serve.ts"],
+      "port": 5180
     }
   ]
 }

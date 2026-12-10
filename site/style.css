@@ -1,0 +1,488 @@
+/* Stamp Camp 紹介ページ。配色はスタンプインク（クリーム / 赤 / 紺 / 茶）。 */
+:root {
+  --cream: #f5ecd7;
+  --paper: #fffdf6;
+  --red: #c8402f;
+  --navy: #2b3a67;
+  --brown: #a67c52;
+  --font-heading: "DotGothic16", "Hiragino Kaku Gothic ProN", "Yu Gothic", monospace;
+  --font-body:
+    "Noto Sans JP Variable", "Noto Sans JP", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+  --shadow: 4px 4px 0 var(--navy);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--navy);
+  font-family: var(--font-body);
+  line-height: 1.8;
+}
+
+h1,
+h2,
+h3,
+.logo,
+.quest-no,
+.stamp {
+  font-family: var(--font-heading);
+  font-weight: normal;
+}
+
+a {
+  color: var(--navy);
+}
+
+code {
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+/* ヘッダー */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1.5rem;
+  background: var(--paper);
+  border-bottom: 4px solid var(--navy);
+}
+
+.logo {
+  font-size: 1.3rem;
+  text-decoration: none;
+}
+
+.logo span {
+  color: var(--red);
+}
+
+.site-header nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+}
+
+/* 最初の画面 */
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 4rem 0 3rem;
+}
+
+.eyebrow {
+  margin: 0;
+  font-weight: bold;
+  /* 茶は文字色に使わない（コントラスト不足）ため、紺の太字に下線で目立たせる */
+  color: var(--navy);
+  text-decoration: underline 3px var(--red);
+  text-underline-offset: 6px;
+}
+
+h1 {
+  margin: 1rem 0;
+  font-size: clamp(1.5rem, 4vw, 2.8rem);
+  line-height: 1.4;
+}
+
+.lead {
+  max-width: 36em;
+}
+
+.promises {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.promises li {
+  padding: 0.1rem 0.75rem;
+  background: var(--paper);
+  border: 2px solid var(--navy);
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  box-shadow: var(--shadow);
+  font-family: var(--font-heading);
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+
+.button.primary {
+  background: var(--red);
+  color: var(--paper);
+}
+
+.button:hover,
+.button:focus-visible {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--navy);
+}
+
+.stubby {
+  margin: 0;
+  text-align: center;
+}
+
+.stubby svg {
+  width: 256px;
+  height: 256px;
+  padding: 16px;
+  background: var(--paper);
+  border: 4px solid var(--navy);
+  box-shadow: 6px 6px 0 var(--navy);
+}
+
+.stubby .n {
+  fill: var(--navy);
+}
+.stubby .b {
+  fill: var(--brown);
+}
+.stubby .c {
+  fill: var(--cream);
+}
+.stubby .r {
+  fill: var(--red);
+}
+
+.stubby figcaption {
+  margin-top: 0.75rem;
+  font-size: 0.9rem;
+}
+
+/* 各まとまり */
+.section {
+  padding: 3rem 0;
+  border-top: 3px dashed var(--brown);
+}
+
+h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.8rem;
+}
+
+h2::before {
+  content: "▶ ";
+  color: var(--red);
+}
+
+.section-lead {
+  max-width: 44em;
+}
+
+/* 4つの軸 */
+.axes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: axis;
+}
+
+.axes li {
+  padding: 1rem 1.25rem;
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  box-shadow: var(--shadow);
+  counter-increment: axis;
+}
+
+.axes h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.25rem;
+}
+
+.axes h3::before {
+  content: counter(axis) ". ";
+  color: var(--red);
+}
+
+.axes p {
+  margin: 0;
+}
+
+/* 戦果の例 */
+.results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 1.5rem;
+}
+
+.terminal {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  background: var(--navy);
+  color: var(--paper);
+  border: 3px solid var(--navy);
+  box-shadow: 4px 4px 0 var(--brown);
+}
+
+.terminal figcaption {
+  padding: 0.4rem 1rem;
+  background: var(--paper);
+  color: var(--navy);
+  font-weight: bold;
+  border-bottom: 3px solid var(--navy);
+}
+
+.terminal pre {
+  margin: 0;
+  padding: 1rem;
+  overflow-x: auto;
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.6;
+}
+
+.stamp {
+  position: absolute;
+  top: -0.9rem;
+  right: 1rem;
+  padding: 0.3rem 0.8rem;
+  border: 4px solid var(--red);
+  border-radius: 8px;
+  color: var(--red);
+  background: var(--paper);
+  font-size: 1.6rem;
+  letter-spacing: 0.1em;
+  transform: rotate(-12deg);
+  opacity: 0.92;
+}
+
+/* 冒険の書 */
+.quests {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.quest {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem;
+  background: var(--paper);
+  border: 3px solid var(--navy);
+  box-shadow: var(--shadow);
+}
+
+.quest-no {
+  margin: 0;
+  color: var(--red);
+  font-size: 1.4rem;
+}
+
+.quest h3 {
+  margin: 0.25rem 0;
+  font-family: var(--font-body);
+  font-weight: bold;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.quest-topic {
+  margin: 0 0 0.5rem;
+  font-size: 0.85rem;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: auto 0 0;
+}
+
+.tag {
+  padding: 0 0.5rem;
+  border: 2px solid var(--navy);
+  font-size: 0.75rem;
+  font-weight: bold;
+}
+
+.tag.lv1 {
+  background: var(--cream);
+}
+.tag.lv2 {
+  background: var(--navy);
+  color: var(--paper);
+}
+.tag.lv3 {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--paper);
+}
+
+.sub {
+  margin: 2.5rem 0 0.25rem;
+  font-size: 1.3rem;
+}
+
+.variants {
+  padding: 0;
+  list-style: none;
+  max-width: 48em;
+}
+
+.variants li {
+  display: flex;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 2px dotted var(--brown);
+}
+
+.variants code {
+  flex: 0 0 7em;
+  font-weight: bold;
+  color: var(--red);
+}
+
+/* ショップ */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+  gap: 1.25rem;
+}
+
+.shots figure {
+  margin: 0;
+}
+
+.shots img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 3px solid var(--navy);
+  box-shadow: var(--shadow);
+}
+
+.shots figcaption {
+  margin-top: 0.5rem;
+  font-weight: bold;
+  text-align: center;
+}
+
+/* 始め方 */
+.steps {
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  position: relative;
+  padding-left: 3.5rem;
+  margin-bottom: 1.5rem;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 2.4rem;
+  height: 2.4rem;
+  display: grid;
+  place-items: center;
+  background: var(--red);
+  color: var(--paper);
+  border: 3px solid var(--navy);
+  font-family: var(--font-heading);
+  font-size: 1.2rem;
+}
+
+.steps h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.2rem;
+}
+
+.command {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  overflow-x: auto;
+  background: var(--navy);
+  color: var(--paper);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+/* フッター */
+.site-footer {
+  padding: 1.5rem;
+  background: var(--navy);
+  color: var(--paper);
+  font-size: 0.85rem;
+}
+
+.site-footer p {
+  max-width: 1040px;
+  margin: 0.25rem auto;
+}
+
+.site-footer a {
+  color: var(--paper);
+}
+
+@media (max-width: 720px) {
+  .hero {
+    grid-template-columns: 1fr;
+    padding-top: 2rem;
+  }
+
+  .stubby {
+    order: -1;
+  }
+
+  .stubby svg {
+    width: 160px;
+    height: 160px;
+  }
+
+  .results {
+    grid-template-columns: 1fr;
+  }
+
+  h1 br {
+    display: none;
+  }
+}
