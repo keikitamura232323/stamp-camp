@@ -385,4 +385,5 @@ Claude Code が、最初の仕事として次の文書を出し、Keiさんが�
     - 古いリポジトリは `stamp-camp-old`（非公開）に名前を変え、新しい `stamp-camp`（非公開）に、書き換えた履歴だけを push した。新しい方では、古いコミットの番号は見つからず、プルリクエストもない。
     - 入れ直した設定：説明文、トピック4つ、Wiki とプロジェクトを使わない、Dependabot alerts と security updates、ワークフローの既定の権限は読み取りだけ。
     - 新しいリポジトリの最初の CI（run 48793615422）は通った。Dependabot が、新しく3つのプルリクエストを作った（@playwright/test 1.65.2、prettier 3.10.2、actions/setup-node 7.2.0）。
+    - Keiさんの了承を得て、古いリポジトリ `stamp-camp-old` と、手元のバックアップのブランチを消した（2026-12-11）。手元の古いコミットも片づけた。
 
