@@ -5,7 +5,7 @@
   "description": "冒険の書（問題文と、学習者がテストを書く作業場所）",
   "type": "module",
   "dependencies": {
-    "@playwright/test": "1.65.1"
+    "@playwright/test": "1.65.2"
   },
   "scripts": {
     "typecheck": "tsc -p ."

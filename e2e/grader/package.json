@@ -12,7 +12,7 @@
     "test:quests": "vitest run integration/quests.test.ts"
   },
   "dependencies": {
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.65.2",
     "typescript": "6.0.3",
     "zod": "4.6.7"
   }
