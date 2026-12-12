@@ -1,6 +1,6 @@
 # Stamp Camp for E2E
 
-**AIが書いたE2Eテストを、見極めて、直して、守れるものにする。** 日本語で取り組む、Playwright のE2Eテストの練習環境と問題集です。
+**AIが書いたE2Eテストを、見極めて、直して、守れるものにする。** 日本語で取り組む、Playwright のE2Eテストの練習環境と問題集です（[紹介ページ](https://keikitamura232323.github.io/stamp-camp/)）。
 
 練習用のネットショップ「冒険者の道具屋」に対して、自分で書いた（またはAIに書かせた）Playwright のテストを流し、**わざと壊した版のショップでも落ちるか**まで含めた4つの軸で、手元のPCで自動採点します。
 
@@ -103,7 +103,7 @@ git restore e2e/quests/q01/work
 | `e2e/grader` | 採点CLIと、こちらの動作確認用のE2Eテスト（Page Object Model）                                      |
 | `e2e/quests` | 冒険の書（問題文、配るコード、模範解答）と、[APIの仕様書](e2e/quests/API.md)                       |
 | `docs`       | 設計の文書（仕様、壊した版の一覧、採点の設計など）                                                 |
-| `site`       | 紹介ページ（準備中）                                                                               |
+| `site`       | [紹介ページ](https://keikitamura232323.github.io/stamp-camp/)（GitHub Pages に置いている）         |
 | `unit`       | 第2弾「for Unit Tests」の置き場所（準備中）                                                        |
 
 ## 開発する人へ

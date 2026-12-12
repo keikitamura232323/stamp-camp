@@ -1,6 +1,6 @@
 # 紹介ページ
 
-公開デモ（GitHub Pages）の紹介ページです。画面のスクリーンショット、戦果の例、冒険の書の一覧、始め方を載せます。動くショップは置きません。
+公開デモ（GitHub Pages）の紹介ページです（https://keikitamura232323.github.io/stamp-camp/）。`.github/workflows/pages.yml` が置く。画面のスクリーンショット、戦果の例、冒険の書の一覧、始め方を載せます。動くショップは置きません。
 
 - `index.html`、`style.css`：ページそのもの（ビルドなし。素の HTML と CSS）。
 - `images/`：ショップの画面のスクリーンショット。`node e2e/grader/scripts/site-screenshots.ts` で撮り直せる。
