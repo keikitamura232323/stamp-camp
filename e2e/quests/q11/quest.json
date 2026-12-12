@@ -1,0 +1,12 @@
+{
+  "id": "q11",
+  "title": "CIでE2Eを流す、最初のワークフロー",
+  "level": "初級",
+  "type": "CIのワークフロー",
+  "grading": "ci",
+  "workflow": "e2e.yml",
+  "ciChecks": {
+    "required": ["triggers", "install-browsers", "run-tests", "upload-report", "least-permissions"],
+    "recommended": ["frozen-install", "pin-actions", "no-persist-credentials"]
+  }
+}

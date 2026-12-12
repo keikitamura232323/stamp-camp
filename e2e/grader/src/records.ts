@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import type { CiGrade } from "./ci-grade.ts";
 import type { LoadedQuest } from "./quest.ts";
 import type { Grade } from "./score.ts";
 
@@ -20,6 +21,28 @@ export function saveResult(quest: LoadedQuest, g: Grade, cleared: boolean, now: 
     tests: g.tests,
     variants: g.variants,
     robustFindings: g.robustFindings,
+  };
+  writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+  return file;
+}
+
+// CI の問題の結果（チェック項目の合否）
+export function saveCiResult(quest: LoadedQuest, g: CiGrade, now: Date): string {
+  const dir = join(quest.workDir, ".stamp-camp");
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, "result.json");
+  const result = {
+    questId: quest.id,
+    gradedAt: now.toISOString(),
+    cleared: g.cleared,
+    parseError: g.parseError ?? null,
+    checks: g.items.map(({ id, required, passed, reason, line }) => ({
+      id,
+      required,
+      passed,
+      reason,
+      line: line ?? null,
+    })),
   };
   writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
   return file;

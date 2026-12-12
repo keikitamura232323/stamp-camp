@@ -51,6 +51,29 @@ describe("問題の設定", () => {
   });
 });
 
+describe("CI の問題の設定", () => {
+  const ci = {
+    ...base,
+    type: "CIのワークフロー",
+    grading: "ci",
+    targetVariants: [],
+    ciChecks: { required: ["run-tests"] },
+  };
+
+  it("チェック項目を読み、ワークフローの場所は既定で e2e.yml", () => {
+    const quest = loadQuest(questsWith("q01", ci), "q01");
+    expect(quest).toMatchObject({ grading: "ci", workflow: "e2e.yml" });
+    expect(quest.ciChecks).toEqual({ required: ["run-tests"], recommended: [] });
+  });
+
+  it("チェック項目がない、知らない項目があるときは、はじく", () => {
+    expect(() => loadQuest(questsWith("q01", { ...ci, ciChecks: undefined }), "q01")).toThrow();
+    expect(() =>
+      loadQuest(questsWith("q01", { ...ci, ciChecks: { required: ["nope"] } }), "q01"),
+    ).toThrow();
+  });
+});
+
 describe("流す回数と、版の切り替え", () => {
   it("正常版5回と、壊した版ごとに3回", () => {
     const plan = planRuns(["cart-01", "price-01"]);

@@ -1,6 +1,6 @@
 # CI編の問題（案）
 
-2026-12-12 · 公開後の追加題材 · 状態：**案（Keiさんの確認待ち）**
+2026-12-12 · 公開後の追加題材 · 状態：**確定（2026-12-12 Keiさん確認。論点A〜Eはおすすめのとおり）**
 
 CI で E2E テストを流す練習を、Stamp Camp for E2E の追加題材として作るための案です。「決まっていること」は変えず、「論点」を相談したいです。
 
@@ -40,7 +40,7 @@ CI で E2E テストを流す練習を、Stamp Camp for E2E の追加題材と�
 | 項目 | 必須／推奨 | 問題 | 調べること |
 | --- | --- | --- | --- |
 | きっかけ | 必須 | q11 | `pull_request` と、`main` への `push` で流れる |
-| 依存を固定して入れる | 必須 | q11 | `pnpm install --frozen-lockfile`（または `npm ci`） |
+| 依存を固定して入れる | 推奨（作るときに必須から変えた。下の「作ったもの」） | q11 | `pnpm install --frozen-lockfile`（または `npm ci`） |
 | ブラウザを入れる | 必須 | q11 | `playwright install`（`--with-deps` 付き） |
 | テストを流す | 必須 | q11 | `playwright test` を流すステップがある |
 | 失敗してもレポートを残す | 必須 | q11 | `upload-artifact` が `if: ${{ !cancelled() }}`（または `failure()`）で、`playwright-report` か `test-results` を残す |
@@ -72,3 +72,18 @@ CI で E2E テストを流す練習を、Stamp Camp for E2E の追加題材と�
 - ユニットテスト：チェック項目ごとに、合格する例と不合格の例。
 - 問題：q11〜q13 の README、配るもの（`work/`）、模範解答（`answer/`）。配ったままではクリアできず、模範解答はすべて合格になることを、`test:quests` で確かめる。
 - 文書：README の10問の一覧、紹介ページの冒険の書、引継ぎ書。
+
+## 作ったもの（2026-12-12）
+
+- 採点CLI：
+  - 問題の設定に `grading: "ci"`、`workflow`（既定 `e2e.yml`）、`ciChecks`（`required` と `recommended`）を足した。出題の型に「CIのワークフロー」を足した。
+  - `e2e/grader/src/ci-inspect.ts`：YAML を `yaml`（2.9.1）で構造として読み、8つのチェック項目（q11 で使うもの）を調べる。YAML 1.2 として読むので、`on:` が `true` にならない。読めないときは、行を添えて止める。
+  - `e2e/grader/src/ci-grade.ts`：必須がすべて合格ならクリア。表示は `report.ts` の `formatCiReport`（4つの軸とは別）。結果は `work/.stamp-camp/result.json`。
+  - ユニットテスト：チェック項目ごとの合格・不合格の例（`ci-inspect.test.ts`）と、CI の問題すべてで「配ったままはクリアできず、模範解答はすべて合格」（`ci-quests.test.ts`。ワークフローを読むだけなので、ふだんの `pnpm test` で流れる）。
+- q11「CIでE2Eを流す、最初のワークフロー」（初級）：
+  - 配るもの：AIが書いたワークフローの例 `work/e2e.yml`（ブラウザを入れていない、レポートに `if:` がない、`permissions: write-all`、タグのままの Action、`persist-credentials` なし、`--frozen-lockfile` なし）、CI で流す小さなテスト `work/tests/search.spec.ts`、その設定 `work/playwright.config.ts`（`webServer` でショップを起動。レポートは設定の隣の `playwright-report`）、ページオブジェクトと `fixtures.ts`（q01 と同じもの）。
+  - 配ったままは、必須5つのうち3つが×（ブラウザ、レポート、権限）、推奨3つがすべて×。模範解答 `answer/e2e.yml` は8つすべて○。
+  - CI で流すテストは、手元で `CI=1` を付けて流し、通ることと、レポートの置き場所を確かめた。**模範解答のワークフローを GitHub Actions で実際に流しての確認は、まだしていない**（このリポジトリに置くと、ここの CI として動いてしまうため。確かめ方は相談する）。
+- 作るときに変えたこと：「ロックファイルのとおりに依存を入れる」は、必須から推奨にした。pnpm は CI（環境変数 `CI` があるとき）では、書かなくても `--frozen-lockfile` の動きになるため、書いていないことを「CI で困る誤り」として落とすのは厳しすぎる。書いておく意味（意図が伝わる、手元でも同じになる）は、ヒントと解説で伝える。
+- 学習者が `pnpm install --prod` で入れるパッケージは8つになった（`yaml` が増えた）。
+

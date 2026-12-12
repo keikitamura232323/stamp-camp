@@ -1,3 +1,4 @@
+import type { CiGrade } from "./ci-grade.ts";
 import { RULES, type RuleId } from "./inspect.ts";
 import type { LoadedQuest } from "./quest.ts";
 import type { Grade } from "./score.ts";
@@ -92,5 +93,41 @@ export function formatReport(quest: LoadedQuest, g: Grade, cleared: boolean): st
           `${quest.protectedThreshold === 100 ? "100" : `${quest.protectedThreshold}以上`}` +
           "・壊れにくい書き方80以上",
   );
+  return lines.join("\n");
+}
+
+// CI の問題の戦果（チェック項目の合否）
+export function formatCiReport(quest: LoadedQuest, g: CiGrade, workflowFile: string): string {
+  const lines: string[] = [];
+  lines.push(`=== 戦果：${quest.id}「${quest.title}」 ===`, "");
+  if (g.parseError !== undefined) {
+    const at = g.parseError.line === undefined ? "" : `（${g.parseError.line}行目）`;
+    lines.push(
+      `ワークフローを読めませんでした${at}。`,
+      `  ${g.parseError.message}`,
+      `  ${workflowFile}`,
+    );
+    return lines.join("\n");
+  }
+  for (const [required, title] of [
+    [true, "■ 必須"],
+    [false, "■ 推奨"],
+  ] as const) {
+    const items = g.items.filter((i) => i.required === required);
+    if (items.length === 0) continue;
+    lines.push(title);
+    for (const i of items) {
+      const at = i.line === undefined ? "" : `（${i.line}行目）`;
+      lines.push(`  ${i.passed ? "○" : "×"} ${i.label}：${i.reason}${i.passed ? "" : at}`);
+      if (!i.passed) lines.push(`      ${i.hint}`);
+    }
+    lines.push("");
+  }
+  lines.push(
+    "※ 書いてあるかを調べただけで、ワークフローは動かしていません。",
+    "  本当に動くかは、問題文の「発展」の手順で、自分の fork で流して確かめてください。",
+    "",
+  );
+  lines.push(g.cleared ? "★ クリア！ スタンプを押しました。" : "クリアの条件：必須の項目がすべて○");
   return lines.join("\n");
 }

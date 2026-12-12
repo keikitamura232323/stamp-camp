@@ -1,0 +1,45 @@
+# q11 の模範解答。自分の fork で流すときは、.github/workflows/e2e.yml に写します。
+name: E2E
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# テストを流すだけなので、読み取りだけで足りる
+permissions:
+  contents: read
+
+jobs:
+  e2e:
+    name: E2E テスト
+    runs-on: ubuntu-latest
+    steps:
+      # Action は、タグではなくコミット番号で固定する（番号は 2026-12 時点の版）
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+
+      - name: pnpm を入れる
+        run: npm install -g pnpm@12.23.0
+
+      - name: 依存を入れる（ロックファイルのとおり）
+        run: pnpm install --frozen-lockfile
+
+      - name: ブラウザと、その動作に要るものを入れる
+        run: pnpm --filter @stamp-camp/quests exec playwright install --with-deps chromium
+
+      - name: E2E テストを流す
+        run: pnpm --filter @stamp-camp/quests exec playwright test -c q11/work/playwright.config.ts
+
+      # テストが落ちたときこそレポートがほしいので、取り消されたとき以外は必ず残す
+      - name: レポートを残す
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: e2e/quests/q11/work/playwright-report

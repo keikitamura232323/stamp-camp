@@ -1,10 +1,12 @@
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { ZodError } from "zod";
 import { QUESTS_DIR, REPO_ROOT, RUNS_DIR } from "./paths.ts";
 import { loadQuest, type LoadedQuest } from "./quest.ts";
-import { addStamp, saveResult } from "./records.ts";
-import { formatReport } from "./report.ts";
+import { gradeCi } from "./ci-grade.ts";
+import { addStamp, saveCiResult, saveResult } from "./records.ts";
+import { formatCiReport, formatReport } from "./report.ts";
 import { GradeError, runGrade } from "./run-grade.ts";
 import { isCleared } from "./score.ts";
 
@@ -29,6 +31,21 @@ async function selfGrade(quest: LoadedQuest): Promise<void> {
   }
 }
 
+// CI の問題：ワークフローを読んで、チェック項目の合否を出す（ショップもテストも動かさない）
+function ciGrade(quest: LoadedQuest): void {
+  const file = join(quest.workDir, quest.workflow);
+  if (!existsSync(file)) {
+    throw new GradeError(`ワークフローのファイルがありません。${file} に書いてください`);
+  }
+  const g = gradeCi(quest, readFileSync(file, "utf8"));
+  const now = new Date();
+  const saved = saveCiResult(quest, g, now);
+  if (g.cleared) addStamp(REPO_ROOT, quest.id, now);
+  console.log(formatCiReport(quest, g, file));
+  console.log("");
+  console.log(`（結果は ${saved} に残しました）`);
+}
+
 async function main(args: string[]): Promise<number> {
   const id = args[0];
   if (id === undefined || id === "--help" || id === "-h") {
@@ -38,6 +55,10 @@ async function main(args: string[]): Promise<number> {
   const quest = loadQuest(QUESTS_DIR, id);
   if (quest.grading === "self") {
     await selfGrade(quest);
+    return 0;
+  }
+  if (quest.grading === "ci") {
+    ciGrade(quest);
     return 0;
   }
 

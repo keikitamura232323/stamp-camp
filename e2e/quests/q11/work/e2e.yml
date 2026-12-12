@@ -1,0 +1,34 @@
+# AIが書いたワークフローの例。q11 では、このファイルを直します。
+name: E2E tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: write-all
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+
+      - name: Install pnpm
+        run: npm install -g pnpm@12.23.0
+
+      - name: Install dependencies
+        run: pnpm install
+
+      - name: Run E2E tests
+        run: pnpm --filter @stamp-camp/quests exec playwright test -c q11/work/playwright.config.ts
+
+      - name: Upload report
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/quests/q11/work/playwright-report
