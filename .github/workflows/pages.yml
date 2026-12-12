@@ -1,0 +1,56 @@
+name: 紹介ページ
+
+# 紹介ページ（site/）を GitHub Pages に置く。動くショップは置かない（決定事項）。
+# ページは素の HTML と CSS なので、ビルドはせず、必要なファイルを集めて置くだけにする。
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "e2e/app/fonts/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 置く作業どうしは重ねない。途中の置き換えを止めないよう、取り消しはしない。
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: ページのファイルを集める
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: 配るファイルだけを _site に集める
+        run: |
+          mkdir -p _site/fonts
+          cp site/index.html site/style.css _site/
+          cp -R site/images _site/images
+          cp e2e/app/fonts/fonts.css e2e/app/fonts/*.woff2 _site/fonts/
+          ls -R _site | head -20
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: _site
+
+  deploy:
+    name: GitHub Pages に置く
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 置く仕事だけに、Pages への書き込みと、置き先の確認に使う ID トークンを渡す
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
