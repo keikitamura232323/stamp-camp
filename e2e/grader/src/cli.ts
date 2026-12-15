@@ -1,10 +1,10 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { createInterface } from "node:readline/promises";
 import { ZodError } from "zod";
 import { QUESTS_DIR, REPO_ROOT, RUNS_DIR } from "./paths.ts";
 import { loadQuest, type LoadedQuest } from "./quest.ts";
-import { gradeCi } from "./ci-grade.ts";
+import { gradeCiDir } from "./ci-grade.ts";
 import { addStamp, saveCiResult, saveResult } from "./records.ts";
 import { formatCiReport, formatReport } from "./report.ts";
 import { GradeError, runGrade } from "./run-grade.ts";
@@ -37,7 +37,15 @@ function ciGrade(quest: LoadedQuest): void {
   if (!existsSync(file)) {
     throw new GradeError(`ワークフローのファイルがありません。${file} に書いてください`);
   }
-  const g = gradeCi(quest, readFileSync(file, "utf8"));
+  if (
+    quest.playwrightConfig !== undefined &&
+    !existsSync(join(quest.workDir, quest.playwrightConfig))
+  ) {
+    throw new GradeError(
+      `Playwright の設定ファイルがありません（${join(quest.workDir, quest.playwrightConfig)}）`,
+    );
+  }
+  const g = gradeCiDir(quest, quest.workDir);
   const now = new Date();
   const saved = saveCiResult(quest, g, now);
   if (g.cleared) addStamp(REPO_ROOT, quest.id, now);

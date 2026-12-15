@@ -1,7 +1,8 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { gradeCi } from "./ci-grade.ts";
+import { gradeCiDir } from "./ci-grade.ts";
+import type { CiCheckId } from "./ci-inspect.ts";
 import { QUESTS_DIR } from "./paths.ts";
 import { loadQuest } from "./quest.ts";
 
@@ -13,22 +14,41 @@ const ciQuests = readdirSync(QUESTS_DIR)
   .map((id) => loadQuest(QUESTS_DIR, id))
   .filter((quest) => quest.grading === "ci");
 
+// 配ったままのワークフローで、不合格になる項目
+const DISTRIBUTED_FAILS: Record<string, CiCheckId[]> = {
+  q11: [
+    "install-browsers",
+    "upload-report",
+    "least-permissions",
+    "frozen-install",
+    "pin-actions",
+    "no-persist-credentials",
+  ],
+  q12: [
+    "no-swallowed-failure",
+    "no-hidden-flaky",
+    "keep-trace",
+    "job-timeout",
+    "cancel-old-runs",
+    "report-retention",
+  ],
+};
+
 describe("CI の問題", () => {
-  it("1つ以上ある", () => {
-    expect(ciQuests.map((q) => q.id)).toContain("q11");
+  it("期待を書いた問題が、実際にある", () => {
+    expect(ciQuests.map((q) => q.id)).toEqual(Object.keys(DISTRIBUTED_FAILS));
   });
 
   it.each(ciQuests.map((q) => [q.id, q] as const))(
     "%s：配ったままはクリアできず、模範解答はすべて合格",
-    (_id, quest) => {
-      const distributed = gradeCi(quest, readFileSync(join(quest.workDir, quest.workflow), "utf8"));
-      expect(distributed.parseError).toBeUndefined();
+    (id, quest) => {
+      const distributed = gradeCiDir(quest, quest.workDir);
+      expect(distributed.items.filter((i) => !i.passed).map((i) => i.id)).toEqual(
+        DISTRIBUTED_FAILS[id],
+      );
       expect(distributed.cleared).toBe(false);
 
-      const answer = gradeCi(
-        quest,
-        readFileSync(join(quest.dir, "answer", quest.workflow), "utf8"),
-      );
+      const answer = gradeCiDir(quest, join(quest.dir, "answer"), quest.workDir);
       expect(answer.items.filter((i) => !i.passed)).toEqual([]);
       expect(answer.cleared).toBe(true);
     },
