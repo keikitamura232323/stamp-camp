@@ -1,0 +1,20 @@
+{
+  "id": "q12",
+  "title": "赤くならないCIを、原因を追えるCIにする",
+  "level": "中級",
+  "type": "CIのワークフロー",
+  "grading": "ci",
+  "workflow": "e2e.yml",
+  "playwrightConfig": "playwright.config.ts",
+  "ciChecks": {
+    "required": [
+      "run-tests",
+      "upload-report",
+      "no-swallowed-failure",
+      "no-hidden-flaky",
+      "keep-trace",
+      "job-timeout"
+    ],
+    "recommended": ["cancel-old-runs", "report-retention"]
+  }
+}

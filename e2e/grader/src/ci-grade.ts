@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { readPlaywrightConfig } from "./ci-config.ts";
 import { CI_CHECKS, inspectWorkflow, type CiCheckId } from "./ci-inspect.ts";
 import type { Quest } from "./quest.ts";
 
@@ -19,10 +22,27 @@ export type CiGrade = {
   cleared: boolean;
 };
 
-export function gradeCi(quest: Pick<Quest, "ciChecks">, source: string): CiGrade {
+// フォルダから、ワークフローと（使う問題なら）Playwright の設定を読んで採点する。
+// 模範解答のように、ワークフローだけが別の場所にあるときは、configDir で設定の場所を渡す
+export function gradeCiDir(quest: Quest, dir: string, configDir: string = dir): CiGrade {
+  const config =
+    quest.playwrightConfig === undefined
+      ? undefined
+      : readFileSync(join(configDir, quest.playwrightConfig), "utf8");
+  return gradeCi(quest, readFileSync(join(dir, quest.workflow), "utf8"), config);
+}
+
+export function gradeCi(
+  quest: Pick<Quest, "ciChecks">,
+  source: string,
+  playwrightConfig?: string,
+): CiGrade {
   const checks = quest.ciChecks;
   if (checks === undefined) throw new Error("CI の問題ではありません");
-  const inspection = inspectWorkflow(source);
+  const inspection = inspectWorkflow(
+    source,
+    playwrightConfig === undefined ? undefined : readPlaywrightConfig(playwrightConfig),
+  );
   if (!inspection.ok) {
     return {
       parseError: { message: inspection.message, line: inspection.line },

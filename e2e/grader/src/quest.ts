@@ -36,6 +36,8 @@ export const QuestSchema = z
     checklist: z.array(z.string()).default([]),
     // CI の問題：学習者が書くワークフロー（作業場所からの相対パス）と、調べるチェック項目
     workflow: z.string().default("e2e.yml"),
+    // リトライやトレースを調べる問題では、Playwright の設定ファイルも読む（作業場所からの相対パス）
+    playwrightConfig: z.string().optional(),
     ciChecks: z
       .object({
         required: z.array(z.enum(CI_CHECK_IDS)).min(1),

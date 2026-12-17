@@ -1,3 +1,4 @@
+import type { PlaywrightCiConfig } from "./ci-config.ts";
 import { isMap, isSeq, LineCounter, parseDocument, type Document } from "yaml";
 
 // CI の問題で、学習者が書いた GitHub Actions のワークフローを読み、基本を押さえているかを調べる（docs/prep/08）。
@@ -12,6 +13,12 @@ export const CI_CHECK_IDS = [
   "least-permissions",
   "pin-actions",
   "no-persist-credentials",
+  "no-swallowed-failure",
+  "job-timeout",
+  "no-hidden-flaky",
+  "keep-trace",
+  "cancel-old-runs",
+  "report-retention",
 ] as const;
 
 export type CiCheckId = (typeof CI_CHECK_IDS)[number];
@@ -49,6 +56,30 @@ export const CI_CHECKS: Record<CiCheckId, { label: string; hint: string }> = {
     label: "checkout の認証情報を残さない",
     hint: "actions/checkout に with: persist-credentials: false を付けると、あとのステップにリポジトリへの認証情報が残りません。",
   },
+  "no-swallowed-failure": {
+    label: "テストが落ちたら、CI も赤くなる",
+    hint: "continue-on-error: true や || true を付けると、テストが落ちても緑のままになり、落ちたことに誰も気づけません。失敗は隠さず、原因を追えるようにします。",
+  },
+  "job-timeout": {
+    label: "仕事にタイムアウトを決める",
+    hint: "timeout-minutes を書かないと、固まった仕事が最長6時間（360分）動き続けます。ふだんの所要時間に余裕を足した長さ（例：15分）にします。",
+  },
+  "no-hidden-flaky": {
+    label: "リトライで、不安定なテストを隠さない",
+    hint: "リトライで通ったテストは「flaky」と数えられますが、それだけでは CI は緑になります。--fail-on-flaky-tests（設定ファイルなら failOnFlakyTests: true）を付けると赤くなり、気づけます。リトライをやめてもかまいません。",
+  },
+  "keep-trace": {
+    label: "落ちたときのトレースを残す",
+    hint: "トレースがあると、落ちたときの画面・操作・通信を、あとから手元で1つずつ見られます。playwright test に --trace=retain-on-failure を付けるか、設定ファイルの use に trace を書きます。",
+  },
+  "cancel-old-runs": {
+    label: "同じブランチの古い実行を止める",
+    hint: "concurrency: に、group（ブランチごとに分かれるよう github.ref を入れる）と cancel-in-progress: true を書くと、続けて push したときに古い実行が止まり、待ち時間が減ります。",
+  },
+  "report-retention": {
+    label: "レポートを残す日数を決める",
+    hint: "actions/upload-artifact の with: に retention-days を書きます。書かないと、リポジトリの既定（ふつう90日）まで残り続けます。",
+  },
 };
 
 export type CiCheckResult = { passed: boolean; reason: string; line?: number | undefined };
@@ -64,6 +95,8 @@ type Workflow = {
   jobs: [string, Record<string, unknown>][];
   steps: Step[];
   line: (path: (string | number)[]) => number | undefined;
+  // 学習者の Playwright の設定。渡されなければ、ワークフローのコマンドだけで判断する
+  config: PlaywrightCiConfig | undefined;
 };
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -87,9 +120,14 @@ function lineOf(
   return counter.linePos(node.range[0]).line;
 }
 
+// シェルのコメントを除く（コメントにした手順を「書いてある」と数えないため）
+function withoutComments(script: string): string {
+  return script.replace(/(^|\s)#[^\n]*/g, "$1").trim();
+}
+
 function runs(w: Workflow): { step: Step; text: string }[] {
   return w.steps
-    .map((step) => ({ step, text: asString(step.value.run) }))
+    .map((step) => ({ step, text: withoutComments(asString(step.value.run)) }))
     .filter((r) => r.text !== "");
 }
 
@@ -193,15 +231,24 @@ function checkRunTests(w: Workflow): CiCheckResult {
     : { passed: true, reason: "テストを流しています", line: stepLine(w, run.step, "run") };
 }
 
-function checkUploadReport(w: Workflow): CiCheckResult {
-  const uploads = w.steps.filter((s) => usesOf(s).startsWith("actions/upload-artifact@"));
-  if (uploads.length === 0) {
-    return { passed: false, reason: "actions/upload-artifact のステップが見つかりません" };
-  }
-  const reports = uploads.filter((s) => {
+function uploadSteps(w: Workflow): Step[] {
+  return w.steps.filter((s) => usesOf(s).startsWith("actions/upload-artifact@"));
+}
+
+// Playwright のレポートか、テストの記録を残すステップ
+function reportUploads(w: Workflow): Step[] {
+  return uploadSteps(w).filter((s) => {
     const path = isObject(s.value.with) ? asString(s.value.with.path) : "";
     return /playwright-report|test-results/.test(path);
   });
+}
+
+function checkUploadReport(w: Workflow): CiCheckResult {
+  const uploads = uploadSteps(w);
+  if (uploads.length === 0) {
+    return { passed: false, reason: "actions/upload-artifact のステップが見つかりません" };
+  }
+  const reports = reportUploads(w);
   const first = reports[0] ?? uploads[0];
   if (reports.length === 0 || first === undefined) {
     return {
@@ -293,6 +340,205 @@ function checkNoPersistCredentials(w: Workflow): CiCheckResult {
   };
 }
 
+// playwright test を流すコマンド（行末の \ でつないだ行は、1つのコマンドにまとめる）
+function testCommands(w: Workflow): { step: Step; command: string }[] {
+  return runs(w).flatMap(({ step, text }) =>
+    text
+      .replace(/\\\n/g, " ")
+      .split("\n")
+      .filter((line) => /\bplaywright\s+test\b/.test(line))
+      .map((command) => ({ step, command })),
+  );
+}
+
+const NO_TEST: CiCheckResult = {
+  passed: false,
+  reason: "playwright test を流すステップが見つかりません",
+};
+
+// コマンドの --name 値 / --name=値。コマンドの指定は、設定ファイルより優先される
+function option(command: string, name: string): string | undefined {
+  return new RegExp(`--${name}(?:=|\\s+)["']?([\\w-]+)`).exec(command)?.[1];
+}
+
+function checkNoSwallowedFailure(w: Workflow): CiCheckResult {
+  const tests = testCommands(w);
+  if (tests.length === 0) return NO_TEST;
+  // false と書いてあるとき以外は、失敗を見逃す設定とみなす（式は、条件しだいで見逃すため）
+  const ignores = (v: unknown) => v !== undefined && v !== false && v !== "false";
+  for (const { step, command } of tests) {
+    const job = w.top.jobs as Record<string, Record<string, unknown>>;
+    if (ignores(job[step.job]?.["continue-on-error"])) {
+      return {
+        passed: false,
+        reason: "仕事に continue-on-error が付いているので、テストが落ちても緑になります",
+        line: w.line(["jobs", step.job, "continue-on-error"]),
+      };
+    }
+    if (ignores(step.value["continue-on-error"])) {
+      return {
+        passed: false,
+        reason: "テストのステップに continue-on-error が付いているので、落ちても緑になります",
+        line: stepLine(w, step, "continue-on-error"),
+      };
+    }
+    if (/\|\|/.test(command)) {
+      return {
+        passed: false,
+        reason: "テストのコマンドの後ろに || があるので、落ちても緑になることがあります",
+        line: stepLine(w, step, "run"),
+      };
+    }
+  }
+  return { passed: true, reason: "テストの失敗が、そのまま CI の結果になります" };
+}
+
+// GitHub Actions の既定の上限（分）
+const DEFAULT_TIMEOUT = 360;
+
+function checkJobTimeout(w: Workflow): CiCheckResult {
+  for (const [name, job] of w.jobs) {
+    // 別のワークフローを呼ぶ仕事には、timeout-minutes を書けない
+    if (job.uses !== undefined) continue;
+    const value = job["timeout-minutes"];
+    if (value === undefined) {
+      return {
+        passed: false,
+        reason: `仕事 ${name} に timeout-minutes がありません`,
+        line: w.line(["jobs", name]),
+      };
+    }
+    const isExpression = typeof value === "string" && value.includes("${{");
+    const minutes = Number(value);
+    if (!isExpression && !(minutes > 0 && minutes < DEFAULT_TIMEOUT)) {
+      return {
+        passed: false,
+        reason: `仕事 ${name} の timeout-minutes（${String(value)}）が、既定の${DEFAULT_TIMEOUT}分より短い分数になっていません`,
+        line: w.line(["jobs", name, "timeout-minutes"]),
+      };
+    }
+  }
+  return { passed: true, reason: "すべての仕事に上限があります" };
+}
+
+// CI でのリトライの回数。コマンド、設定ファイル、既定（0）の順に見る
+function retriesOf(w: Workflow, command: string): number | "unknown" {
+  const flag = option(command, "retries");
+  if (flag !== undefined) return /^\d+$/.test(flag) ? Number(flag) : "unknown";
+  return w.config?.retries ?? 0;
+}
+
+function checkNoHiddenFlaky(w: Workflow): CiCheckResult {
+  const tests = testCommands(w);
+  if (tests.length === 0) return NO_TEST;
+  let guarded = false;
+  for (const { step, command } of tests) {
+    if (/--fail-on-flaky-tests\b/.test(command) || w.config?.failOnFlakyTests === true) {
+      guarded = true;
+      continue;
+    }
+    const retries = retriesOf(w, command);
+    if (retries === 0) continue;
+    const line = stepLine(w, step, "run");
+    return retries === "unknown"
+      ? {
+          passed: false,
+          reason:
+            "リトライの回数を読み取れません（数字か、process.env.CI ? 1 : 0 の形で書いてください）",
+          line,
+        }
+      : {
+          passed: false,
+          reason: `${retries}回までリトライし、通れば緑になるので、不安定なテストに気づけません`,
+          line,
+        };
+  }
+  return {
+    passed: true,
+    reason: guarded ? "不安定なテストがあれば赤くなります" : "リトライしないので、隠れません",
+  };
+}
+
+const TRACE_WITHOUT_RETRY = [
+  "on",
+  "retain-on-failure",
+  "retain-on-first-failure",
+  "retain-on-failure-and-retries",
+];
+const TRACE_ON_RETRY = ["on-first-retry", "on-all-retries"];
+
+function checkKeepTrace(w: Workflow): CiCheckResult {
+  const tests = testCommands(w);
+  if (tests.length === 0) return NO_TEST;
+  for (const { step, command } of tests) {
+    const line = stepLine(w, step, "run");
+    const trace = option(command, "trace") ?? w.config?.trace ?? "off";
+    if (TRACE_WITHOUT_RETRY.includes(trace)) continue;
+    if (TRACE_ON_RETRY.includes(trace)) {
+      const retries = retriesOf(w, command);
+      if (retries !== "unknown" && retries > 0) continue;
+      return {
+        passed: false,
+        reason: `トレースが ${trace} ですが、リトライしないので、1つも残りません`,
+        line,
+      };
+    }
+    return {
+      passed: false,
+      reason:
+        trace === "off"
+          ? "トレースを取っていません（既定は off）"
+          : `トレースの設定（${trace}）を読み取れません`,
+      line,
+    };
+  }
+  return { passed: true, reason: "落ちたときのトレースが残ります" };
+}
+
+function checkCancelOldRuns(w: Workflow): CiCheckResult {
+  const places: { value: unknown; path: string[] }[] = [
+    { value: w.top.concurrency, path: ["concurrency"] },
+    ...w.jobs.map(([name, job]) => ({
+      value: job.concurrency,
+      path: ["jobs", name, "concurrency"],
+    })),
+  ].filter((p) => p.value !== undefined);
+  const first = places[0];
+  if (first === undefined) return { passed: false, reason: "concurrency が書かれていません" };
+  const line = w.line(first.path);
+  const cancel = isObject(first.value) ? first.value["cancel-in-progress"] : undefined;
+  if (cancel === undefined || cancel === false || cancel === "false") {
+    return {
+      passed: false,
+      reason: "cancel-in-progress: true がないので、古い実行は止まりません",
+      line,
+    };
+  }
+  const group = isObject(first.value) ? asString(first.value.group) : "";
+  if (!/github\.(ref|ref_name|head_ref)\b|github\.event\.pull_request\.number/.test(group)) {
+    return {
+      passed: false,
+      reason: "group がブランチごとに分かれていないので、ほかのブランチの実行まで止めます",
+      line,
+    };
+  }
+  return { passed: true, reason: "同じブランチの古い実行を止めます", line };
+}
+
+function checkReportRetention(w: Workflow): CiCheckResult {
+  const uploads = reportUploads(w);
+  const first = uploads[0];
+  if (first === undefined)
+    return { passed: false, reason: "レポートを残すステップが見つかりません" };
+  const open = uploads.find((s) => {
+    const value = isObject(s.value.with) ? s.value.with["retention-days"] : undefined;
+    return !(Number(value) > 0);
+  });
+  return open === undefined
+    ? { passed: true, reason: "残す日数を決めています", line: stepLine(w, first) }
+    : { passed: false, reason: "retention-days が書かれていません", line: stepLine(w, open) };
+}
+
 const CHECKERS: Record<CiCheckId, (w: Workflow) => CiCheckResult> = {
   triggers: checkTriggers,
   "frozen-install": checkFrozenInstall,
@@ -302,9 +548,15 @@ const CHECKERS: Record<CiCheckId, (w: Workflow) => CiCheckResult> = {
   "least-permissions": checkLeastPermissions,
   "pin-actions": checkPinActions,
   "no-persist-credentials": checkNoPersistCredentials,
+  "no-swallowed-failure": checkNoSwallowedFailure,
+  "job-timeout": checkJobTimeout,
+  "no-hidden-flaky": checkNoHiddenFlaky,
+  "keep-trace": checkKeepTrace,
+  "cancel-old-runs": checkCancelOldRuns,
+  "report-retention": checkReportRetention,
 };
 
-export function inspectWorkflow(source: string): CiInspection {
+export function inspectWorkflow(source: string, config?: PlaywrightCiConfig): CiInspection {
   const counter = new LineCounter();
   // GitHub Actions と同じく、YAML 1.2 として読む（on: が true にならない）
   const doc = parseDocument(source, { lineCounter: counter, prettyErrors: true });
@@ -334,7 +586,13 @@ export function inspectWorkflow(source: string): CiInspection {
       if (isObject(step)) steps.push({ job, index, value: step });
     });
   }
-  const workflow: Workflow = { top, jobs, steps, line: (path) => lineOf(doc, counter, path) };
+  const workflow: Workflow = {
+    top,
+    jobs,
+    steps,
+    line: (path) => lineOf(doc, counter, path),
+    config,
+  };
   const results = Object.fromEntries(
     CI_CHECK_IDS.map((id) => [id, CHECKERS[id](workflow)]),
   ) as Record<CiCheckId, CiCheckResult>;
