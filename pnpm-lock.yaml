@@ -274,8 +274,8 @@ importers:
   e2e/server:
     dependencies:
       '@hono/node-server':
-        specifier: 2.1.11
-        version: 2.1.11(hono@4.13.23)
+        specifier: 2.1.13
+        version: 2.1.13(hono@4.13.23)
       hono:
         specifier: 4.13.23
         version: 4.13.23
@@ -403,8 +403,8 @@ packages:
   '@fontsource/dotgothic16@5.3.2':
     resolution: {integrity: sha512-/znrDde1YLdTGgNzNqil6l1sbMrUCPTBaNK5xCP9w+GBUDbbUvnWqviQi/Zh9iARNZvI2D3Fv+YgtzoEkGI/+g==}
 
-  '@hono/node-server@2.1.11':
-    resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
+  '@hono/node-server@2.1.13':
+    resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
@@ -1496,7 +1496,7 @@ snapshots:
 
   '@fontsource/dotgothic16@5.3.2': {}
 
-  '@hono/node-server@2.1.11(hono@4.13.23)':
+  '@hono/node-server@2.1.13(hono@4.13.23)':
     dependencies:
       hono: 4.13.23
 
